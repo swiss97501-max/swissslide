@@ -72,4 +72,4 @@ jobs:
           rm -f .github/workflows/fix-batch-and-remove-notes.yml
           git add -A
           git commit -m "Remove Notes UI, fix shape alignment in Presentation, chart spacing, PDF filename, and polish UI"
-          git push origin mainname: Fix UI bugs and remove Notes
+          git push origin main
