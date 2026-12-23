@@ -1,0 +1,62 @@
+name: Make new slide blank white
+on:
+  push:
+    paths:
+      - ".github/workflows/fix-blank-slide.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch new slide to blank white
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+
+          OLD_HQ = (
+              'function hQ(){if(x(n))return;const A=x(e).slides.findIndex(B=>B.id===x(f)),'
+              'N=gn(x(e).theme.paper)-gn(x(e).theme.coral)<.2?x(e).theme.ink:x(e).theme.coral,'
+              'Z={id:R1("slide"),title:"New slide",background:x(e).theme.paper,notes:"",elements:['
+              '{id:R1("label"),kind:"text",content:"04 / NEW SECTION",x:7,y:8,w:30,h:5,color:N,'
+              'fontSize:1.8,fontFamily:"mono",weight:700,textOverflow:"shrink"},'
+              '{id:R1("title"),kind:"text",content:`Start with\none clear idea.`,x:7,y:22,w:58,h:28,'
+              'color:x(e).theme.ink,fontSize:8.2,fontFamily:"display",weight:800,textOverflow:"shrink"},'
+              '{id:R1("copy"),kind:"text",content:"Double-click the canvas objects or use the inspector '
+              'to make this slide yours.",x:7,y:65,w:40,h:12,color:x(e).theme.muted,fontSize:2.2,'
+              'fontFamily:"body",weight:500,textOverflow:"shrink"},'
+              '{id:R1("bar"),kind:"shape",content:"",x:77,y:18,w:14,h:46,background:x(e).theme.coral,'
+              'radius:0}]};j5(),q(e,{...x(e),slides:[...x(e).slides.slice(0,A+1),Z,...x(e).slides.slice(A+1)]}),'
+              'q(f,Z.id),q(p,null),Z4(),q2("Slide added")}'
+          )
+
+          NEW_HQ = (
+              'function hQ(){if(x(n))return;const A=x(e).slides.findIndex(B=>B.id===x(f)),'
+              'Z={id:R1("slide"),title:"New slide",background:"#ffffff",notes:"",elements:[]};'
+              'j5(),q(e,{...x(e),slides:[...x(e).slides.slice(0,A+1),Z,...x(e).slides.slice(A+1)]}),'
+              'q(f,Z.id),q(p,null),Z4(),q2("Slide added")}'
+          )
+
+          p = Path("index.html")
+          text = p.read_text(encoding="utf-8")
+          c = text.count(OLD_HQ)
+          print(f"index.html: hQ match count = {c}")
+          if c != 1:
+              raise SystemExit(f"Expected 1 match in index.html, found {c}")
+          p.write_text(text.replace(OLD_HQ, NEW_HQ, 1), encoding="utf-8")
+          print("PATCHED: index.html")
+          EOF
+      - name: Commit patched index.html
+        run: |
+          git config user.name "swiss97501-max"
+          git config user.email "swiss97501@gmail.com"
+          rm -f .github/workflows/fix-blank-slide.yml
+          git add -A
+          git commit -m "Make newly added slides blank white with no elements"
+          git push origin main
