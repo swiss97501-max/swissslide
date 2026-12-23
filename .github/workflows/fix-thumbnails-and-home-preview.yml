@@ -1,0 +1,185 @@
+name: Sync left sidebar thumbnails and home deck preview with real slide canvas
+on:
+  push:
+    paths:
+      - ".github/workflows/fix-thumbnails-and-home-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch index.html
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+
+          p = Path("index.html")
+          text = p.read_text(encoding="utf-8")
+
+          # 1. Remove hard .slice(0,6) and .slice(0,9) element truncation in fallback thumbnails & home cards
+          for old, new in [
+              ('x(e).slides[0].elements.slice(0,6)', 'x(e).slides[0].elements'),
+              ('x(e1).preview.elements.slice(0,6)', 'x(e1).preview.elements'),
+              ('].slice(0,9)', ']'),
+          ]:
+              c = text.count(old)
+              print(f"count={c} for {old!r}")
+              if c == 1:
+                  text = text.replace(old, new, 1)
+
+          # 2. CSS for pixel-perfect scaled mirror canvases inside thumbnails & home preview cards
+          mirror_css = (
+              ".swx-mirror-host{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;"
+              "overflow:hidden!important;pointer-events:none!important;z-index:10!important;border-radius:inherit!important}"
+              ".swx-mirror-canvas{position:absolute!important;top:0!important;left:0!important;"
+              "width:820px!important;height:461.25px!important;max-width:none!important;min-width:0!important;"
+              "transform-origin:top left!important;box-shadow:none!important;pointer-events:none!important;"
+              "container-type:size!important;overflow:hidden!important;transition:none!important}"
+              ".swx-mirror-canvas .bleed-guide,.swx-mirror-canvas .canvas-empty-click,"
+              ".swx-mirror-canvas .resize-handle,.swx-mirror-canvas .object-delete,"
+              ".swx-mirror-canvas .lock-badge,.swx-mirror-canvas .element-toolbar,"
+              ".swx-mirror-canvas .snap-guide,.swx-mirror-canvas .guide-line{display:none!important}"
+              ".swx-mirror-canvas .slide-element{outline:none!important;box-shadow:none!important;overflow:hidden!important;cursor:default!important}"
+          )
+
+          marker = ".swx-ctbl td{padding:2px 2px}"
+          if marker in text and ".swx-mirror-host" not in text:
+              text = text.replace(marker, marker + mirror_css, 1)
+              print("Mirror CSS added")
+          elif "</style>" in text and ".swx-mirror-host" not in text:
+              text = text.replace("</style>", mirror_css + "</style>", 1)
+              print("Mirror CSS added before </style>")
+
+          # 3. JS live-mirror engine (mirrors real .slide-canvas into active sidebar thumbnail + caches slide HTML for all visited slides & Home featured card)
+          mirror_js = """<script>(function(){
+          var slideCache={};
+          var deckCacheKey="swx_deck_preview_v1";
+          function loadDeckCache(){try{return JSON.parse(localStorage.getItem(deckCacheKey)||"{}");}catch(e){return {};}}
+          function saveDeckCache(obj){try{localStorage.setItem(deckCacheKey,JSON.stringify(obj));}catch(e){}}
+          function getCleanSlideHTML(canvas){
+            var clone=canvas.cloneNode(true);
+            clone.classList.remove("presentation-canvas","present-slide-fade");
+            clone.querySelectorAll(".bleed-guide,.canvas-empty-click,.resize-handle,.object-delete,.lock-badge,.element-toolbar,.snap-guide,.guide-line").forEach(function(n){n.remove();});
+            clone.querySelectorAll(".selected").forEach(function(n){n.classList.remove("selected");});
+            clone.style.transform="none";
+            clone.style.boxShadow="none";
+            clone.style.transition="none";
+            return {bg:clone.style.background||"",html:clone.innerHTML};
+          }
+          function mountMirror(container,snap){
+            if(!container||!snap)return;
+            var host=container.querySelector(".swx-mirror-host");
+            if(!host){
+              host=document.createElement("div");
+              host.className="swx-mirror-host";
+              container.appendChild(host);
+            }
+            var inner=host.querySelector(".swx-mirror-canvas");
+            if(!inner){
+              inner=document.createElement("div");
+              inner.className="slide-canvas swx-mirror-canvas";
+              host.appendChild(inner);
+            }
+            if(inner.getAttribute("data-bg")!==snap.bg){
+              inner.style.background=snap.bg;
+              inner.setAttribute("data-bg",snap.bg);
+            }
+            if(inner.innerHTML!==snap.html){
+              inner.innerHTML=snap.html;
+            }
+            var cw=container.clientWidth||container.getBoundingClientRect().width||146;
+            var ch=container.clientHeight||container.getBoundingClientRect().height||82;
+            var s=Math.max(cw/820,ch/461.25);
+            inner.style.transform="scale("+s.toFixed(4)+")";
+            if(cw>0&&ch>0){
+              var ox=(cw-820*s)/2;
+              var oy=(ch-461.25*s)/2;
+              inner.style.left=ox.toFixed(2)+"px";
+              inner.style.top=oy.toFixed(2)+"px";
+            }
+          }
+          function syncEditor(){
+            var canvas=document.querySelector(".canvas-wrap > .slide-canvas:not(.presentation-canvas)");
+            if(!canvas)return;
+            var snap=getCleanSlideHTML(canvas);
+            var titleInput=document.querySelector('input.deck-title,input[aria-label="Deck title"]');
+            var deckTitle=(titleInput&&titleInput.value?titleInput.value.trim():"default");
+            var activeRow=document.querySelector(".thumbnail-row.active");
+            if(activeRow){
+              var numEl=activeRow.querySelector(".thumbnail-number");
+              var idx=numEl?numEl.textContent.trim():"01";
+              slideCache[deckTitle+"::"+idx]=snap;
+              var thumb=activeRow.querySelector(".thumbnail");
+              if(thumb)mountMirror(thumb,snap);
+              if(idx==="01"||idx==="1"){
+                var dc=loadDeckCache();
+                dc[deckTitle]=snap;
+                saveDeckCache(dc);
+              }
+            }
+            // Mirror previously visited slides in the same deck too
+            document.querySelectorAll(".thumbnail-row:not(.active)").forEach(function(row){
+              var numEl=row.querySelector(".thumbnail-number");
+              var idx=numEl?numEl.textContent.trim():"";
+              var cached=idx?slideCache[deckTitle+"::"+idx]:null;
+              var thumb=row.querySelector(".thumbnail");
+              if(cached&&thumb)mountMirror(thumb,cached);
+            });
+          }
+          function syncHome(){
+            var dc=loadDeckCache();
+            var featured=document.querySelector(".project-card.featured .project-preview");
+            if(featured){
+              var card=featured.closest(".project-card");
+              var h=card?card.querySelector("h2,h3,strong"):null;
+              var name=h?h.textContent.trim():"";
+              var snap=dc[name];
+              if(!snap){
+                var keys=Object.keys(dc);
+                if(keys.length)snap=dc[keys[keys.length-1]];
+              }
+              if(snap)mountMirror(featured,snap);
+            }
+            document.querySelectorAll(".project-card.recent-card").forEach(function(card){
+              var nameEl=card.querySelector("strong");
+              var name=nameEl?nameEl.textContent.trim():"";
+              var mark=card.querySelector(".recent-card-mark");
+              if(mark&&name&&dc[name])mountMirror(mark,dc[name]);
+            });
+          }
+          var t=null;
+          function run(){
+            clearTimeout(t);
+            t=setTimeout(function(){
+              if(document.querySelector(".canvas-wrap > .slide-canvas:not(.presentation-canvas)"))syncEditor();
+              if(document.querySelector(".project-card.featured .project-preview,.project-card.recent-card"))syncHome();
+            },100);
+          }
+          var mo=new MutationObserver(run);
+          mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});
+          window.addEventListener("resize",run);
+          if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+          })();</script>"""
+
+          if "swx_deck_preview_v1" not in text and "</body>" in text:
+              text = text.replace("</body>", mirror_js + "</body>", 1)
+              print("Mirror JS injected before </body>")
+
+          p.write_text(text, encoding="utf-8")
+          print("DONE: index.html written")
+          EOF
+      - name: Commit patched index.html
+        run: |
+          git config user.name "swiss97501-max"
+          git config user.email "swiss97501@gmail.com"
+          rm -f .github/workflows/fix-thumbnails-and-home-preview.yml
+          git add -A
+          git commit -m "Mirror real slide canvas into sidebar thumbnails and home deck preview cards"
+          git push origin main
