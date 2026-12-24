@@ -68,16 +68,14 @@ jobs:
           html = html.replace(wsx_target, wsx_replace, 1)
 
           # --- Fix B1: Bind data-deck-id on featured card (.project-card.featured) ---
-          feat_pat = re.compile(r'O1\(qt,"aria-label",\(x\(e\),O\(\)=>`Delete \$\{x\(e\)\.title\}`\)\)\},\[')
-          m_feat = feat_pat.search(html)
-          assert m_feat, "featured card r1 pattern not found"
-          m_k4_exact = re.findall(r'\bk4=U\(([A-Za-z0-9_$]+)\)', html[max(0, m_feat.start()-6000):m_feat.start()])
+          old_feat = 'O1(qt,"aria-label",(x(e),O(()=>`Delete ${x(e).title}`)))},['
+          assert html.count(old_feat) == 1, f"old_feat count={html.count(old_feat)}"
+          m_feat_idx = html.find(old_feat)
+          m_k4_exact = re.findall(r'\bk4=U\(([A-Za-z0-9_$]+)\)', html[max(0, m_feat_idx-6000):m_feat_idx])
           assert m_k4_exact, "featured card root var for k4 not found"
           feat_var = m_k4_exact[-1]
           print("feat_var =", feat_var)
-          old_feat = m_feat.group(0)
           new_feat = old_feat[:-3] + ',O1(' + feat_var + ',"data-deck-id",(x(e),O(()=>x(e).id)))' + '},['
-          assert html.count(old_feat) == 1, f"old_feat count={html.count(old_feat)}"
           html = html.replace(old_feat, new_feat, 1)
 
           # --- Fix B2: Bind data-deck-id on recent cards (.project-card.recent-card) ---
