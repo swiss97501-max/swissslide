@@ -1,0 +1,109 @@
+name: Fix syncEditor race condition and upgrade preview cache to v3
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-sync-editor-race.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch index.html
+        run: |
+          python3 - << 'PYEOF'
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # --- Fix 1: Upgrade preview cache v2 -> v3 and auto-purge poisoned v2 ---
+          old_key = 'var deckCacheKey="swx_deck_preview_v2";\ntry{localStorage.removeItem("swx_deck_preview_v1");}catch(e){}'
+          assert html.count(old_key) == 1, f"old_key count={html.count(old_key)}"
+          new_key = 'var deckCacheKey="swx_deck_preview_v3";\ntry{localStorage.removeItem("swx_deck_preview_v1");localStorage.removeItem("swx_deck_preview_v2");}catch(e){}'
+          html = html.replace(old_key, new_key, 1)
+
+          old_aq_key = 'localStorage.getItem("swx_deck_preview_v2")'
+          assert html.count(old_aq_key) == 1, f"old_aq_key count={html.count(old_aq_key)}"
+          html = html.replace(old_aq_key, 'localStorage.getItem("swx_deck_preview_v3")', 1)
+
+          old_aq_set = 'localStorage.setItem("swx_deck_preview_v2"'
+          assert html.count(old_aq_set) == 1, f"old_aq_set count={html.count(old_aq_set)}"
+          html = html.replace(old_aq_set, 'localStorage.setItem("swx_deck_preview_v3"', 1)
+
+          # --- Fix 2: Guard syncEditor() against cross-deck race condition and missing slide index ---
+          old_sync_ed = 'function syncEditor(){\n  var canvas=document.querySelector(".canvas-wrap > .slide-canvas:not(.presentation-canvas)");\n  if(!canvas)return;\n  var deckId=getActiveDeckId();\n  if(!deckId)return;\n  var snap=getCleanSlideHTML(canvas);\n  var activeRow=document.querySelector(".thumbnail-row.active");\n  if(activeRow){\n    var numEl=activeRow.querySelector(".thumbnail-number");\n    var idx=numEl?numEl.textContent.trim():"01";\n    slideCache[deckId+"::"+idx]=snap;\n    var thumb=activeRow.querySelector(".thumbnail");\n    if(thumb)mountMirror(thumb,snap);\n    if(idx==="01"||idx==="1"){\n      var dc=loadDeckCache();\n      dc[deckId]=snap;\n      saveDeckCache(dc);\n    }\n  }\n  document.querySelectorAll(".thumbnail-row:not(.active)").forEach(function(row){\n    var numEl=row.querySelector(".thumbnail-number");\n    var idx=numEl?numEl.textContent.trim():"";\n    var cached=idx?slideCache[deckId+"::"+idx]:null;\n    var thumb=row.querySelector(".thumbnail");\n    if(cached&&thumb)mountMirror(thumb,cached);\n  });\n}'
+          assert html.count(old_sync_ed) == 1, f"old_sync_ed count={html.count(old_sync_ed)}"
+          new_sync_ed = (
+              'function getActiveDeckObj(){\n'
+              '  try{return JSON.parse(localStorage.getItem("swissslide-deck")||"null");}catch(e){return null;}\n'
+              '}\n'
+              'function canvasMatchesSlide(canvas,slide){\n'
+              '  if(!canvas||!slide)return false;\n'
+              '  var els=Array.isArray(slide.elements)?slide.elements:[];\n'
+              '  var texts=[];\n'
+              '  for(var i=0;i<els.length;i++){\n'
+              '    var el=els[i];\n'
+              '    if(el&&typeof el.content==="string"){\n'
+              '      var s=el.content.replace(/\\s+/g," ").trim();\n'
+              '      if(s)texts.push(s.slice(0,24));\n'
+              '    }\n'
+              '  }\n'
+              '  if(!texts.length)return true;\n'
+              '  var ctext=(canvas.textContent||"").replace(/\\s+/g," ").trim();\n'
+              '  for(var j=0;j<texts.length;j++){\n'
+              '    if(ctext.indexOf(texts[j])!==-1)return true;\n'
+              '  }\n'
+              '  return false;\n'
+              '}\n'
+              'function syncEditor(){\n'
+              '  var canvas=document.querySelector(".canvas-wrap > .slide-canvas:not(.presentation-canvas)");\n'
+              '  if(!canvas)return;\n'
+              '  var deckObj=getActiveDeckObj();\n'
+              '  var deckId=deckObj&&deckObj.id?String(deckObj.id):"";\n'
+              '  if(!deckId)return;\n'
+              '  var titleEl=document.querySelector(".deck-title");\n'
+              '  if(titleEl&&typeof deckObj.title==="string"){\n'
+              '    var uiTitle=(titleEl.value!==undefined?titleEl.value:titleEl.textContent||"").trim();\n'
+              '    if(uiTitle&&uiTitle!==deckObj.title.trim())return;\n'
+              '  }\n'
+              '  var activeRow=document.querySelector(".thumbnail-row.active");\n'
+              '  if(activeRow){\n'
+              '    var numEl=activeRow.querySelector(".thumbnail-number");\n'
+              '    var idx=numEl?numEl.textContent.trim():"";\n'
+              '    if(!idx)return;\n'
+              '    var nIdx=parseInt(idx,10)-1;\n'
+              '    var slideObj=(deckObj.slides&&nIdx>=0&&nIdx<deckObj.slides.length)?deckObj.slides[nIdx]:null;\n'
+              '    if(slideObj&&!canvasMatchesSlide(canvas,slideObj))return;\n'
+              '    var snap=getCleanSlideHTML(canvas);\n'
+              '    slideCache[deckId+"::"+idx]=snap;\n'
+              '    var thumb=activeRow.querySelector(".thumbnail");\n'
+              '    if(thumb)mountMirror(thumb,snap);\n'
+              '    if(idx==="01"||idx==="1"){\n'
+              '      var dc=loadDeckCache();\n'
+              '      dc[deckId]=snap;\n'
+              '      saveDeckCache(dc);\n'
+              '    }\n'
+              '  }\n'
+              '  document.querySelectorAll(".thumbnail-row:not(.active)").forEach(function(row){\n'
+              '    var numEl=row.querySelector(".thumbnail-number");\n'
+              '    var idx=numEl?numEl.textContent.trim():"";\n'
+              '    var cached=idx?slideCache[deckId+"::"+idx]:null;\n'
+              '    var thumb=row.querySelector(".thumbnail");\n'
+              '    if(cached&&thumb)mountMirror(thumb,cached);\n'
+              '  });\n'
+              '}'
+          )
+          html = html.replace(old_sync_ed, new_sync_ed, 1)
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+          print("PATCH_OK")
+          PYEOF
+      - name: Commit patched index.html and remove workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f .github/workflows/fix-sync-editor-race.yml
+          git add -A
+          git commit -m "Fix syncEditor cross-deck race condition and purge poisoned preview cache (v3)"
+          git push origin main
