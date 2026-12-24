@@ -1,0 +1,57 @@
+name: Hide Decoration type in Selected decor and fix thumbnail mirror specificity
+on:
+  push:
+    paths:
+      - ".github/workflows/fix-decor-type-and-mirror-specificity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch index.html
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+
+          p = Path("index.html")
+          text = p.read_text(encoding="utf-8")
+
+          # 1. Fix .swx-mirror-canvas specificity ONLY inside .swx-mirror-host (zero impact on PDF export which uses :not(.swx-mirror-canvas))
+          # 2. Hide DECORATION TYPE label + 92-button grid inside Selected decor inspector cleanly (no Svelte DOM index shift)
+          extra_css = (
+              ".swx-mirror-host>.slide-canvas.swx-mirror-canvas{"
+              "position:absolute!important;width:820px!important;height:461.25px!important;"
+              "max-width:none!important;min-width:0!important;transform-origin:top left!important;"
+              "box-shadow:none!important;pointer-events:none!important;"
+              "container-type:size!important;overflow:hidden!important;transition:none!important}"
+              '.inspector .tool-group[aria-label="Decoration type"],'
+              '.inspector label.field-label:has(+ .tool-group[aria-label="Decoration type"])'
+              "{display:none!important}"
+          )
+
+          marker = ".swx-mirror-canvas .slide-element{outline:none!important;box-shadow:none!important;overflow:hidden!important;cursor:default!important}"
+          if marker in text and ".swx-mirror-host>.slide-canvas.swx-mirror-canvas" not in text:
+              text = text.replace(marker, marker + extra_css, 1)
+              print("Added scoped mirror specificity CSS and hid Decoration type")
+          elif "</style>" in text and ".swx-mirror-host>.slide-canvas.swx-mirror-canvas" not in text:
+              text = text.replace("</style>", extra_css + "</style>", 1)
+              print("Added scoped mirror specificity CSS before </style>")
+
+          p.write_text(text, encoding="utf-8")
+          print("DONE: index.html written")
+          EOF
+      - name: Commit patched index.html
+        run: |
+          git config user.name "swiss97501-max"
+          git config user.email "swiss97501@gmail.com"
+          rm -f .github/workflows/fix-decor-type-and-mirror-specificity.yml
+          git add -A
+          git commit -m "Fix thumbnail mirror CSS specificity and remove Decoration type section in Selected decor"
+          git push origin main
