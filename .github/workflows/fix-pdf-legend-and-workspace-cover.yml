@@ -76,7 +76,7 @@ jobs:
           feat_var = m_k4_exact[-1]
           print("feat_var =", feat_var)
           old_feat = m_feat.group(0)
-          new_feat = f'O1(qt,"aria-label",(x(e),O(()=>`Delete ${{x(e).title}}`))),O1({feat_var},"data-deck-id",(x(e),O(()=>x(e).id)))' + '},['
+          new_feat = old_feat[:-3] + ',O1(' + feat_var + ',"data-deck-id",(x(e),O(()=>x(e).id)))' + '},['
           assert html.count(old_feat) == 1, f"old_feat count={html.count(old_feat)}"
           html = html.replace(old_feat, new_feat, 1)
 
