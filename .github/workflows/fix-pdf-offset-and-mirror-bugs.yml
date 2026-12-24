@@ -1,1 +1,65 @@
+name: Fix PDF 12pct offset and Workspace mirror bugs
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-pdf-offset-and-mirror-bugs.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch index.html
+        run: |
+          python3 - << 'PYEOF'
+          with open("index.html", "r", encoding="utf-8") as f:
+              html = f.read()
 
+          # --- Fix 1: Remove class="canvas-wrap" from SVG foreignObject wrapper so calc(100% - 56px) cannot shift PDF up 12% ---
+          old_q = 'Q.setAttribute("class","canvas-wrap"),Q.setAttribute("style","width:"+A+"px;height:"+N+"px;padding:0;display:block;overflow:visible;")'
+          assert html.count(old_q) == 1, f"old_q count={html.count(old_q)}"
+          new_q = 'Q.setAttribute("style","margin:0;padding:0;border:0;width:"+A+"px;height:"+N+"px;display:block;position:relative;overflow:hidden;")'
+          html = html.replace(old_q, new_q, 1)
+
+          old_j1 = 'j1.setAttribute("style","width:"+A+"px;height:"+N+"px;")'
+          assert html.count(old_j1) == 1, f"old_j1 count={html.count(old_j1)}"
+          new_j1 = 'j1.setAttribute("style","margin:0;padding:0;border:0;width:"+A+"px;height:"+N+"px;display:block;position:relative;overflow:hidden;")'
+          html = html.replace(old_j1, new_j1, 1)
+
+          # Ensure _wsxStyle also resets margin/position/top/left on cloned .slide-canvas
+          old_wsx_style = 'B.cursor="default",A'
+          assert html.count(old_wsx_style) == 1, f"old_wsx_style count={html.count(old_wsx_style)}"
+          new_wsx_style = 'B.margin="0",B.padding="0",B.position="relative",B.top="0",B.left="0",B.cursor="default",A'
+          html = html.replace(old_wsx_style, new_wsx_style, 1)
+
+          # Keep exact 16:9 height in _wsxRaster so _sx === _sy
+          old_ch = 'const _ch=Math.max(1,Math.round(_live.clientHeight||Math.round(_cw*9/16)));'
+          assert html.count(old_ch) == 1, f"old_ch count={html.count(old_ch)}"
+          new_ch = 'const _ch=_cw*9/16;'
+          html = html.replace(old_ch, new_ch, 1)
+
+          # --- Fix 2: Observe data-deck-id & characterData so recycled cards and live text always re-sync ---
+          old_mo = 'attributeFilter:["style","class"]'
+          assert html.count(old_mo) == 1, f"old_mo count={html.count(old_mo)}"
+          new_mo = 'characterData:true,attributeFilter:["style","class","data-deck-id"]'
+          html = html.replace(old_mo, new_mo, 1)
+
+          # --- Fix 3: Measure host (inset 12px) instead of container in mountMirror() so covers are never shifted down 9px or cropped ---
+          old_measure = 'var cw=container.clientWidth||container.getBoundingClientRect().width||146;\n  var ch=container.clientHeight||container.getBoundingClientRect().height||82;'
+          assert html.count(old_measure) == 1, f"old_measure count={html.count(old_measure)}"
+          new_measure = 'var _m=host||container;\n  var cw=_m.clientWidth||_m.getBoundingClientRect().width||146;\n  var ch=_m.clientHeight||_m.getBoundingClientRect().height||82;'
+          html = html.replace(old_measure, new_measure, 1)
+
+          with open("index.html", "w", encoding="utf-8") as f:
+              f.write(html)
+          print("PATCH_OK")
+          PYEOF
+      - name: Commit patched index.html and remove workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f .github/workflows/fix-pdf-offset-and-mirror-bugs.yml
+          git add -A
+          git commit -m "Fix PDF 12% offset (remove canvas-wrap calc shift), observe data-deck-id/characterData, and measure mirror host"
+          git push origin main
