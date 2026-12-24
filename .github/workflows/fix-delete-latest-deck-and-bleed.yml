@@ -1,0 +1,60 @@
+name: Fix deleting latest deck and allow off-canvas element positioning
+on:
+  push:
+    paths:
+      - ".github/workflows/fix-delete-latest-deck-and-bleed.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch index.html
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+
+          p = Path("index.html")
+          text = p.read_text(encoding="utf-8")
+
+          # 1. Fix aQ(): deleting the featured/latest deck should NOT create a blank deck and jump into the editor
+          old_aq = 'function aQ(A,N){if(N.stopPropagation(),q(t1,x(t1).filter(Z=>Z.id!==A)),window.localStorage.setItem("swissslide-workspaces",JSON.stringify(x(t1))),window.localStorage.removeItem(`swissslide-deck-${A}`),A===x(e).id){q2("Current workspace deleted · creating a blank workspace"),Or();return}q2("Workspace deleted")}'
+          new_aq = 'function aQ(A,N){var _n,_raw,_next;if(N.stopPropagation(),q(t1,x(t1).filter(Z=>Z.id!==A)),window.localStorage.setItem("swissslide-workspaces",JSON.stringify(x(t1))),window.localStorage.removeItem(`swissslide-deck-${A}`),(()=>{try{var c=JSON.parse(window.localStorage.getItem("swx_deck_preview_v2")||"{}");delete c[A];window.localStorage.setItem("swx_deck_preview_v2",JSON.stringify(c))}catch{}})(),A===x(e).id){if(x(t1).length>0){_n=x(t1)[0];try{_raw=window.localStorage.getItem(`swissslide-deck-${_n.id}`);_next=_raw?a8(JSON.parse(_raw)):null}catch{_next=null}if(_next){q(e,_next),q(f,((_raw=_next.slides[0])==null?void 0:_raw.id)??""),q(p,null),q(s,[]),q(u,[]),q(C,new Date(_next.updatedAt)),window.localStorage.setItem("swissslide-deck",JSON.stringify(_next))}}else{window.localStorage.removeItem("swissslide-deck")}q(o,"home"),q2("Workspace deleted");return}q2("Workspace deleted")}'
+          c_aq = text.count(old_aq)
+          print(f"count={c_aq} for aQ")
+          if c_aq != 1:
+              raise SystemExit(f"Expected 1 match for aQ, found {c_aq}")
+          text = text.replace(old_aq, new_aq, 1)
+
+          # 2. Allow off-canvas bleed positioning in Inspector (X/Y: -50..150, Width/Height: 1..200)
+          old_html_bounds = '<div class="two-fields"><label><span class="field-label">X</span><input type="number" min="0" max="100"/></label><label><span class="field-label">Y</span><input type="number" min="0" max="100"/></label></div><div class="two-fields"><label><span class="field-label">Width</span><input type="number" min="1" max="100"/></label><label><span class="field-label">Height</span><input type="number" min="1" max="100"/></label></div>'
+          new_html_bounds = '<div class="two-fields"><label><span class="field-label">X</span><input type="number" min="-50" max="150"/></label><label><span class="field-label">Y</span><input type="number" min="-50" max="150"/></label></div><div class="two-fields"><label><span class="field-label">Width</span><input type="number" min="1" max="200"/></label><label><span class="field-label">Height</span><input type="number" min="1" max="200"/></label></div>'
+          c_hb = text.count(old_html_bounds)
+          print(f"count={c_hb} for html bounds")
+          if c_hb == 1:
+              text = text.replace(old_html_bounds, new_html_bounds, 1)
+
+          old_js_bounds = 'K("change",Ye,E1=>r2({x:Cr(E1.currentTarget.value,0,100-x(T).w)})),K("change",t8,E1=>r2({y:Cr(E1.currentTarget.value,0,100-x(T).h)})),K("change",ie,E1=>r2({w:Cr(E1.currentTarget.value,1,100-x(T).x)})),K("change",Qe,E1=>r2({h:Cr(E1.currentTarget.value,1,100-x(T).y)}))'
+          new_js_bounds = 'K("change",Ye,E1=>r2({x:Cr(E1.currentTarget.value,-50,150)})),K("change",t8,E1=>r2({y:Cr(E1.currentTarget.value,-50,150)})),K("change",ie,E1=>r2({w:Cr(E1.currentTarget.value,1,200)})),K("change",Qe,E1=>r2({h:Cr(E1.currentTarget.value,1,200)}))'
+          c_jb = text.count(old_js_bounds)
+          print(f"count={c_jb} for js bounds")
+          if c_jb == 1:
+              text = text.replace(old_js_bounds, new_js_bounds, 1)
+
+          p.write_text(text, encoding="utf-8")
+          print("DONE: index.html written")
+          EOF
+      - name: Commit patched index.html
+        run: |
+          git config user.name "swiss97501-max"
+          git config user.email "swiss97501@gmail.com"
+          rm -f .github/workflows/fix-delete-latest-deck-and-bleed.yml
+          git add -A
+          git commit -m "Fix deleting latest deck jumping into new file and allow off-canvas X/Y/W/H bleed"
+          git push origin main
