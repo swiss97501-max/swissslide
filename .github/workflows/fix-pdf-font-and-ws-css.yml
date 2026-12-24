@@ -1,0 +1,57 @@
+name: Keep all embedded fonts in PDF and make Workspace preview cards uniform 16:9
+on:
+  push:
+    paths:
+      - ".github/workflows/fix-pdf-font-and-ws-css.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch index.html
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+
+          p = Path("index.html")
+          text = p.read_text(encoding="utf-8")
+
+          # 1. Include ALL embedded @font-face rules in _wsxCss() so Archivo Narrow / JetBrains Mono never fall back in PDF
+          old_ff = 'if(F1 instanceof CSSFontFaceRule){if(A){const g1=(F1.style.getPropertyValue("font-family")||"").replace(/["\']/g,"").trim().toLowerCase();if(!A.has(g1))continue}N.push(F1.cssText)}'
+          new_ff = 'if(F1 instanceof CSSFontFaceRule){N.push(F1.cssText)}'
+          c_ff = text.count(old_ff)
+          print(f"count={c_ff} for _wsxCss font filter")
+          if c_ff == 1:
+              text = text.replace(old_ff, new_ff, 1)
+
+          # 2. Enforce uniform 16:9 aspect-ratio on ALL Workspace preview cards (featured + recent)
+          ws_css = (
+              ".project-card.featured .project-preview,"
+              ".project-card.recent-card .recent-card-mark{"
+              "aspect-ratio:16/9!important;height:auto!important;width:100%!important;background:#f0ede6!important}"
+              ".project-card.recent-card{min-height:0!important}"
+          )
+          if ".project-card.featured .project-preview," not in text:
+              idx = text.rfind("</style>")
+              if idx != -1:
+                  text = text[:idx] + ws_css + text[idx:]
+                  print("Added uniform 16:9 Workspace card CSS")
+
+          p.write_text(text, encoding="utf-8")
+          print("DONE: index.html written")
+          EOF
+      - name: Commit patched index.html
+        run: |
+          git config user.name "swiss97501-max"
+          git config user.email "swiss97501@gmail.com"
+          rm -f .github/workflows/fix-pdf-font-and-ws-css.yml
+          git add -A
+          git commit -m "Keep all embedded fonts in PDF export and enforce uniform 16:9 Workspace preview cards"
+          git push origin main
