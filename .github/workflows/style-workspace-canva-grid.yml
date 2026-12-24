@@ -1,0 +1,68 @@
+name: Redesign YOUR WORKSPACE cards to clean uniform Canva-style grid
+on:
+  push:
+    paths:
+      - ".github/workflows/style-workspace-canva-grid.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Patch index.html
+        run: |
+          python3 - << 'EOF'
+          from pathlib import Path
+
+          p = Path("index.html")
+          text = p.read_text(encoding="utf-8")
+
+          canva_css = (
+              ".project-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:22px 18px!important;align-items:start!important}"
+              ".project-card,.project-card.featured,.project-card.recent-card,.project-card.blank{"
+              "background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;"
+              "padding:0!important;min-height:0!important;display:flex!important;flex-direction:column!important;grid-column:auto!important;overflow:visible!important}"
+              ".project-card .recent-open{background:transparent!important;border:0!important;padding:0!important;width:100%!important;text-align:left!important;display:flex!important;flex-direction:column!important;gap:0!important}"
+              ".project-card.featured .project-preview,"
+              ".project-card.recent-card .recent-card-mark{"
+              "position:relative!important;width:100%!important;aspect-ratio:16/10!important;height:auto!important;"
+              "background:#f1f2f4!important;border-radius:14px!important;padding:12px!important;box-sizing:border-box!important;"
+              "display:grid!important;place-items:center!important;overflow:hidden!important;transition:transform .16s ease,box-shadow .16s ease!important}"
+              ".project-card:hover .project-preview,.project-card:hover .recent-card-mark{"
+              "transform:translateY(-2px)!important;box-shadow:0 8px 20px rgba(0,0,0,.08)!important}"
+              ".project-card .swx-mirror-host{"
+              "inset:12px!important;width:calc(100% - 24px)!important;height:calc(100% - 24px)!important;"
+              "border-radius:8px!important;box-shadow:0 2px 10px rgba(0,0,0,.08)!important;background:#fff!important;overflow:hidden!important}"
+              ".project-card .project-card-meta{padding:9px 2px 4px!important;border:0!important;background:transparent!important;display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:6px!important}"
+              ".project-card .project-card-meta strong{font-size:13.5px!important;font-weight:700!important;color:#18191b!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;max-width:190px!important}"
+              ".project-card .project-card-meta small{font-size:11.5px!important;color:#6e7178!important;display:block!important;margin-top:2px!important}"
+              ".project-card .recent-delete,.project-card .featured-delete{"
+              "margin:2px 2px 0!important;padding:5px 10px!important;width:auto!important;align-self:flex-start!important;"
+              "border-radius:8px!important;border:1px solid #e2e4e8!important;background:#fff!important;color:#8a4b40!important;"
+              "font-size:11px!important;font-weight:600!important;opacity:.72!important;transition:opacity .15s ease,border-color .15s ease!important}"
+              ".project-card:hover .recent-delete,.project-card:hover .featured-delete{opacity:1!important;border-color:#d4988d!important}"
+              ".project-card.blank{border:1.5px dashed #d5d7dc!important;border-radius:14px!important;aspect-ratio:16/10!important;justify-content:center!important;align-items:center!important;background:#fafafb!important;padding:14px!important}"
+          )
+
+          idx = text.rfind("</style>")
+          if idx != -1 and ".project-card .swx-mirror-host{" not in text:
+              text = text[:idx] + canva_css + text[idx:]
+              print("Added Canva-style uniform workspace grid CSS")
+
+          p.write_text(text, encoding="utf-8")
+          print("DONE: index.html written")
+          EOF
+      - name: Commit patched index.html
+        run: |
+          git config user.name "swiss97501-max"
+          git config user.email "swiss97501@gmail.com"
+          rm -f .github/workflows/style-workspace-canva-grid.yml
+          git add -A
+          git commit -m "Redesign YOUR WORKSPACE cards to clean uniform Canva-style grid"
+          git push origin main
