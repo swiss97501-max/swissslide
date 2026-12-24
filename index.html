@@ -629,7 +629,7 @@ function mountMirror(container,snap){
   }
   var cw=container.clientWidth||container.getBoundingClientRect().width||146;
   var ch=container.clientHeight||container.getBoundingClientRect().height||82;
-  var s=Math.max(cw/820,ch/461.25);
+  var s=Math.min(cw/820,ch/461.25);
   inner.style.transform="scale("+s.toFixed(4)+")";
   if(cw>0&&ch>0){
     var ox=(cw-820*s)/2;
