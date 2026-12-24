@@ -50,4 +50,4 @@ jobs:
           rm -f .github/workflows/fix-all-fixed-layouts.yml
           git add -A
           git commit -m "Fix 20 Fixed layouts where slot[0] was overwritten as title, and rename duplicate Pitch cover"
-          git push origin mainname: Fix all 20 broken Fixed layouts (||N===0 bug) and duplicate Pitch cover name
+          git push origin main
