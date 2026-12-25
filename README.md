@@ -53,7 +53,7 @@
 - **สูตร shrink ใหม่แม่นยำขึ้น**: ประมาณจำนวนบรรทัดเมื่อข้อความ wrap (เดิมนับเฉพาะ \n), ใช้ความกว้างอักขระแยกตามฟอนต์ (mono / display / body / serif), ตัดวรรณยุกต์-สระลอยของไทยออกก่อนวัดความกว้าง (สระอ่าน "ไม่มีกล่องสี่เหลี่ยม" ไม่หดผิดปกติ), และเผื่อความสูง glyph box ของฟอนต์ display ที่สูงผิดปกติ (Anton, Archivo)
 - **กล่องข้อความใน deck ตัวอย่างถูกปรับให้พอดีตัวอักษรจริง**: headline ทุกหน้าของ "Q3 Growth Narrative" ขยายความสูงกล่องให้ฟอนต์วิ่งเต็มขนาด design โดยไม่ตัด descender และป้าย "NORTHSTAR / 2025" ขยายความกว้างให้อยู่บรรทัดเดียว
 - **แก้ CSS ของแผง Elements รั่วจาก insert-grid**: เดิม `.insert-grid button/b/span` เล็ดเข้าไปบังคับปุ่มข้างในแผง Elements ทั้งหมด — วงกลมเลือกสีกลายเป็นแท่งสูง 66px, แท็บหมวดสูง 66px, tile โดน override padding/border จน preview เพี้ยน ตอนนี้จำกัด selector เป็น direct child (`.insert-grid>button`) แผงกลับมาตามดีไซน์: swatch 20px, แท็บ 24px, tile 80px
-- **แท็บหมวกของ Elements (All / Bars / Marks / Data / Frames / Dividers / Stickers / Arrows / Charts / Patterns / Lists) ต่อแถวได้**: เดิม 11 แท็บถูกบีบจนตัวท้ายโดนตัด ("Divi…") ตอนนี้ wrap ลงแถวใหม่ + pill ขยายตามความยาวข้อความ
+- **แท็บหมวดของ Elements (All / Bars / Marks / Data / Frames / Dividers / Stickers / Arrows / Charts / Patterns / Lists) ต่อแถวได้**: เดิม 11 แท็บถูกบีบจนตัวท้ายโดนตัด ("Divi…") ตอนนี้ wrap ลงแถวใหม่ + pill ขยายตามความยาวข้อความ
 - **Thumbnail ใช้ฟอนต์ shrink-aware**: ข้อความเล็กในสไลด์ย่อ (เช่น ป้ายมุม) แสดงบรรทัดเดียวไม่โดนตัดใน thumbnail อีกต่อไป
 
 ## ฟีเจอร์ v0.9.2 (แก้จากการทดลองทำสไลด์จริงตามแบบ Canva)
