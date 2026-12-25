@@ -389,7 +389,7 @@ function hooksTick(){
     var sl=null;
     try{
       var d=window.SWISS.deck(),id=window.SWISS.activeSlide();
-      d.slides.forEach(function(s){if(s.id===id}sl=s});
+      d.slides.forEach(function(s){if(s.id===id)sl=s});
     }catch(e){}
     if(sl&&(sl.elements||[]).length===canvas.length){
       canvas.forEach(function(node,i){node.setAttribute('data-element-id',sl.elements[i].id)});
