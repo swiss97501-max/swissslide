@@ -1,8 +1,11 @@
 #!/usr/bin/env node
-/* Fixed standalone build (v1.8) — same as build-standalone-v18.js except fetchText
-   now buffers chunks and decodes UTF-8 ONCE (the original did `d += c` per chunk,
-   corrupting multi-byte chars that straddle a TCP chunk boundary — Thai payload text
-   got U+FFFD at seams, which silently broke patch matching). */
+/* Build the standalone Swiss Slide Studio HTML (v1.8.1) — runs in GitHub Actions.
+   Fetches: v1.6 loader (pinned), v1.7 pack + illus (pinned), v1.8 pack (pinned),
+   v1.8.1 fix pack (pinned), app payload (app branch HEAD). Assembles the exact
+   page the deployed boot serves, then writes swiss-slide-studio-standalone.html.
+   NOTE: fetchText buffers chunks and decodes UTF-8 ONCE — decoding per-chunk
+   corrupts multi-byte chars at TCP chunk boundaries and silently breaks patch
+   matching in the Thai payload. Exit 1 on any failure. */
 const fs = require('fs');
 const https = require('https');
 const zlib = require('zlib');
@@ -24,6 +27,7 @@ function gunzipB64(b64) {
 const PIN16 = '161bdf2fc848045a7b66b455d5745532b0b627bf';
 const PIN17 = 'cfda92cc1655d2cee843f5e4fdc9088011661031';
 const PIN18 = '02c7e6e21ddb9321b3aa1e6a2f2e4f96c4dfdee8';
+const PIN181 = '9add5ebad74fca0238f52867b9f10b91af3d0856';
 const RAW = 'https://raw.githubusercontent.com/swiss97501-max/swissslide/';
 const APP = 'https://raw.githubusercontent.com/swiss97501-max/swissslide/app/index.html';
 
@@ -45,6 +49,12 @@ const APP = 'https://raw.githubusercontent.com/swiss97501-max/swissslide/app/ind
     ph18 += await fetchText(RAW + PIN18 + '/v18-build/pack18-' + String(i).padStart(2, '0') + '.txt');
   }
 
+  console.log('fetching v1.8.1 fix pack (6 parts)...');
+  let ph181 = '';
+  for (let i = 1; i <= 6; i++) {
+    ph181 += await fetchText(RAW + PIN181 + '/fix181-' + String(i).padStart(2, '0') + '.txt');
+  }
+
   console.log('fetching app payload (app branch)...');
   const payload = await fetchText(APP);
   if (payload.indexOf('<!doctype') === -1 && payload.indexOf('<!DOCTYPE') === -1) throw new Error('bad payload');
@@ -53,6 +63,7 @@ const APP = 'https://raw.githubusercontent.com/swiss97501-max/swissslide/app/ind
   const p17Text = gunzipB64(ph17);
   const ilText = gunzipB64(il);
   const p18Text = gunzipB64(ph18);
+  const p181Text = gunzipB64(ph181);
 
   console.log('evaluating packs...');
   globalThis.window = {};
@@ -62,6 +73,9 @@ const APP = 'https://raw.githubusercontent.com/swiss97501-max/swissslide/app/ind
   new Function(p18Text)();
   const p18 = globalThis.window._SWISS_V18_PACK;
   if (!p18 || !p18.pairs || !p18.pairs.length) throw new Error('v1.8 pack unreadable');
+  new Function(p181Text)();
+  const p181 = globalThis.window._SWISS_V181_PACK;
+  if (!p181 || !p181.pairs || !p181.pairs.length) throw new Error('v1.8.1 pack unreadable');
 
   console.log('building illus raw map...');
   let rawJs = 'window._SWISS_ILLUS_RAW={};';
@@ -81,8 +95,12 @@ const APP = 'https://raw.githubusercontent.com/swiss97501-max/swissslide/app/ind
   if (p18.layerFind && p18.layerTemplate) {
     p18pairs.push([p18.layerFind, p18.layerTemplate]);
   }
-  pairs = pairs.concat(p18pairs);
-  console.log('total pairs:', pairs.length);
+  let p181pairs = p181.pairs.slice();
+  if (p181.layerFind && p181.layerTemplate) {
+    p181pairs.push([p181.layerFind, p181.layerTemplate]);
+  }
+  pairs = pairs.concat(p18pairs, p181pairs);
+  console.log('total pairs (with v1.8.1):', pairs.length);
 
   console.log('extracting base loader PATCHES...');
   const m = loader.match(/var PATCHES = \[([\s\S]*?)\n  \];/);
