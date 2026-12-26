@@ -43,15 +43,18 @@
 | ไฟล์ / โฟลเดอร์ | หน้าที่ |
 | --- | --- |
 | `index.html` | หน้าเว็บ (boot) — ประกอบแอปตอน runtime จากแหล่งที่ SHA-pinned ทั้งหมด |
-| `swiss-slide-studio-standalone.html` | ไฟล์เดียวสำหรับใช้ออฟไลน์ (build artifact) |
 | `screenshot-landing.png` | ภาพตัวอย่างหน้าแรก |
-| `build/` | สคริปต์ประกอบไฟล์ standalone — `node build/build-standalone.js [out.html]` ดึงชิ้นส่วนที่ pin ไว้ทั้งหมด (v1.6 loader + v1.7/v1.8/v1.8.1 packs) แล้วประกอบเป็นไฟล์เดียว |
-
-หมายเหตุ: `swiss-slide-studio-standalone.html` เป็น build artifact — ถ้าเก่ากว่าหน้าเว็บ รันสคริปต์ใน `build/` เพื่อสร้างใหม่ได้เสมอ
+| `build/` | สคริปต์ประกอบไฟล์ standalone สำหรับใช้ออฟไลน์ |
 
 ## เวอร์ชันออฟไลน์
 
-ดาวน์โหลด `swiss-slide-studio-standalone.html` จากหน้า repo แล้วเปิดในเบราว์เซอร์เครื่องตัวเองได้ทันที ไม่ต้องต่อเน็ต
+สร้างไฟล์ standalone (ทุกอย่างฝังในไฟล์เดียว เปิดได้โดยไม่ต้องต่อเน็ต) ด้วยคำสั่งเดียว:
+
+```
+node build/build-standalone.js swiss-slide-studio-standalone.html
+```
+
+ต้องมี Node.js และต่ออินเทอร์เน็ตในครั้งแรก (สคริปต์จะไปดึงชิ้นส่วนที่ pin ไว้ทั้งหมดมาประกอบ — 140 แพตช์ ตรวจครบทุกตัวก่อนเขียนไฟล์) ไฟล์ที่ได้จะเหมือนหน้าเว็บเป๊ะ ถ้าเพิ่ม GitHub Actions workflow ที่เรียกสคริปต์นี้ CI จะสร้างและ commit ไฟล์ให้อัตโนมัติทุกครั้งที่ main เปลี่ยน
 
 ## โครงสร้างนี้ทำงานอย่างไร (สำหรับคนดูแล)
 
