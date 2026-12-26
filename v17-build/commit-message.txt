@@ -1,0 +1,30 @@
+v1.7: inspector layout fix + illustrations library + command palette + deck footer + clip fix
+
+- align bar renders as its own full-width row with SVG line icons (the arrow text
+  glyphs — one rendered as a coloured emoji on mobile — are gone), so X/Y and
+  Width/Height form clean 2-column pairs in every SELECTED panel (TEXT/SHAPE/CHART/
+  MATH); no more panel jumping when toggling bold/italic
+- Clip inside frame actually clips: elements with textOverflow=clip keep
+  overflow:hidden even while selected (.slide-element.selected forced
+  overflow:visible so text spilled past the red frame into exports)
+- Find a slide searches content + notes (was title-only) and shows a clickable
+  'No slides found' empty state
+- Cmd/Ctrl+K opens a real 29-command palette (the hint was decorative before);
+  hint is clickable; present-mode arrow safety net (clicks the on-screen arrow if
+  the slide did not change within 90ms)
+- Illustrations library: 84 built-in SVG illustrations in 10 categories (Leaves,
+  Flowers, Fruit, Animals, Objects, Travel, Icons, Hand-drawn, Sky, Abstract) in
+  the Elements panel — flat vector, hand-drawn feel, zero external assets,
+  inserted as image elements with fit=contain
+- Deck footer + page numbers (Design tab controls, rendered in editor/present/
+  exports, colour from theme muted, persists in deck JSON and share links via new
+  SWISS.updateDeck bridge)
+- Shape text tools: font family / text size / text colour / alignment in
+  SELECTED SHAPE (the schema already rendered these fields, the UI never exposed them)
+- export dialog: stray circular x delete buttons removed, chart checkboxes get
+  the coral accent; photo-bg section gains an overlay-tint discoverability hint
+- 109/109 patches (100 previous untouched + 8 payload pairs + layer), 0 misses,
+  0 console warnings, 11 scripts syntax-checked; full regression: D9 photo-bg
+  reload/re-enter, share-link cross-device restore with footer, Import JSON,
+  undo/redo, present arrows + footer page numbers, 54-layout gallery, overlay
+  tint rows, chart panel layout, SVG export contains swx-clip + footer
