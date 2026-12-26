@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* Build the standalone Swiss Slide Studio HTML (v1.8) — runs in GitHub Actions.
-   Fetches: v1.6 loader (pinned), v1.7 pack + illus (pinned), v1.8 pack (pinned),
-   app payload (app branch HEAD). Assembles the exact page the deployed boot serves,
-   then writes swiss-slide-studio-standalone.html. Exit 1 on any failure. */
+/* Fixed standalone build (v1.8) — same as build-standalone-v18.js except fetchText
+   now buffers chunks and decodes UTF-8 ONCE (the original did `d += c` per chunk,
+   corrupting multi-byte chars that straddle a TCP chunk boundary — Thai payload text
+   got U+FFFD at seams, which silently broke patch matching). */
 const fs = require('fs');
 const https = require('https');
 const zlib = require('zlib');
@@ -11,9 +11,9 @@ function fetchText(url) {
   return new Promise((res, rej) => {
     https.get(url, (r) => {
       if (r.statusCode !== 200) return rej(new Error('HTTP ' + r.statusCode + ' for ' + url));
-      let d = '';
-      r.on('data', (c) => d += c);
-      r.on('end', () => res(d));
+      const chunks = [];
+      r.on('data', (c) => chunks.push(c));
+      r.on('end', () => res(Buffer.concat(chunks).toString('utf8')));
     }).on('error', rej);
   });
 }
@@ -115,6 +115,7 @@ const APP = 'https://raw.githubusercontent.com/swiss97501-max/swissslide/app/ind
   console.log('scripts:', scripts.length, 'errors:', bad);
   if (bad) throw new Error('SYNTAX ERRORS');
 
-  fs.writeFileSync(process.argv[2] || 'swiss-slide-studio-standalone.html', html);
-  console.log('standalone written:', html.length, 'bytes');
+  const out = process.argv[2] || 'swiss-slide-studio-standalone.html';
+  fs.writeFileSync(out, html);
+  console.log('standalone written:', html.length, 'bytes ->', out);
 })().catch(e => { console.error('BUILD FAILED:', e.message); process.exit(1); });
