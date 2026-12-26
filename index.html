@@ -7,7 +7,7 @@
 <meta name="description" content="Swiss Slide Studio — a local-first presentation builder with LaTeX math and editorial themes"/>
 <title>Swiss Slide Studio</title>
 <!--
-  Swiss Slide Studio — v1.8 boot (2026-12-26 round 6)
+  Swiss Slide Studio — v1.8.1 boot (2026-12-26)
   The site assembles at runtime with the same fetch-and-patch pattern the
   loader has always used for the app payload:
     1. fetch the v1.6 loader (pinned to commit 161bdf2, immutable + CDN-cached)
@@ -19,19 +19,27 @@
        support, updateDeck bridge, version bump — plus the v1.7 layer-pair
        template (deck footer + page numbers, shape text tools, export-dialog
        cleanup, 84 illustrations in 10 categories);
-    3. fetch the v1.8 pack (12 parts, gzip+base64, pinned to v18-ship 02c7e6e):
-       23 pairs — theme card text wrap, illustrations insert fix (src field),
-       bold 400 toggle, TEXT CASE instant feedback, chart types (pie/donut/
-       scatter with unified reactive snippet), share-link size system
-       (Original/Balanced/Small chips + upload photo diet) — plus the v1.8
-       layer (share modal chips, image diet on upload, home dedup CSS);
-    4. gunzip both packs in the browser, splice the layer pairs, then all
-       pairs into the loader PATCHES array in memory (132 pairs total,
-       all previous untouched) — document.write the assembled loader,
-       which fetches the app payload from the app branch as before.
-  Failure modes: v1.8 parts fail -> v1.7 still runs (boot degrades to the
-  previous splice); v1.7 fails -> plain v1.6 loader; base fetch fails ->
-  second pinned mirror -> retry button.
+    3. fetch the illustration data (8 parts, gzip+base64, pinned) and gunzip
+       it in the browser, fill the template, splice all 9 pairs into the
+       loader PATCHES array in memory;
+    4. fetch the v1.8 pack (12 parts, gzip+base64, pinned to 02c7e6e):
+       23 pairs — theme card text wrap, illustrations insert fix, bold 400
+       toggle, TEXT CASE instant feedback, chart types (pie/donut/scatter),
+       share-link size system — plus the v1.8 layer (share modal chips,
+       image diet on upload, home dedup CSS);
+    5. fetch the v1.8.1 fix pack (6 parts, gzip+base64, pinned to the
+       fix-pack-20261226 commit 9add5eba): 7 pairs — present-mode Home/End
+       + preventDefault on nav keys, math-render redraw sweeper (fixes the
+       LaTeX "Rendering..." hang after the last keystroke), Thai font on the
+       present topline, inspector row-order stability and untruncated
+       Render mode / Corner radius labels;
+    6. gunzip all packs in the browser, splice the layer pairs, then all
+       140 pairs into the loader PATCHES array in memory — document.write
+       the assembled loader, which fetches the app payload from the app
+       branch as before.
+  Failure modes: v1.8.1 parts fail -> v1.8 still runs; v1.8 fails -> v1.7;
+  v1.7 fails -> plain v1.6 loader; base fetch fails -> second pinned
+  mirror -> retry button. All URLs are SHA-pinned (immutable + CDN-cached).
 -->
 <style>
 html,body{margin:0;height:100%}
@@ -48,7 +56,7 @@ html,body{margin:0;height:100%}
   <div>
     <div class="mark">SWISS SLIDE STUDIO</div>
     <h1>Opening the studio…</h1>
-    <small>Assembling v1.8 — fetching the app from GitHub…</small><br/>
+    <small>Assembling v1.8.1 — fetching the app from GitHub…</small><br/>
     <button id="swiss-retry" style="display:none" onclick="location.reload()">Try again</button>
   </div>
 </div>
@@ -69,6 +77,10 @@ var ILLUS_PARTS=["illus-01","illus-02","illus-03","illus-04","illus-05","illus-0
 var PIN18="02c7e6e21ddb9321b3aa1e6a2f2e4f96c4dfdee8";
 var RAW18="https://raw.githubusercontent.com/swiss97501-max/swissslide/"+PIN18+"/v18-build/";
 var PACK18_PARTS=["pack18-01","pack18-02","pack18-03","pack18-04","pack18-05","pack18-06","pack18-07","pack18-08","pack18-09","pack18-10","pack18-11","pack18-12"];
+/* v1.8.1 fix pack pieces — pinned to the fix-pack-20261226 commit */
+var PIN181="9add5ebad74fca0238f52867b9f10b91af3d0856";
+var RAW181="https://raw.githubusercontent.com/swiss97501-max/swissslide/"+PIN181+"/";
+var PACK181_PARTS=["fix181-01","fix181-02","fix181-03","fix181-04","fix181-05","fix181-06"];
 var written=false;
 
 function fail(){
@@ -103,7 +115,7 @@ function splicePairs(baseText,pairs){
 function gunzipB64(b64){
   try{
     if(typeof DecompressionStream==='undefined'||typeof atob!=='function')return Promise.resolve(null);
-    var bin=atob(String(b64).replace(/\s+/g,''));
+    var bin=atob(String(b64).replace(/\s+/g, ''));
     var bytes=new Uint8Array(bin.length);
     for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
     var ds=new DecompressionStream('gzip');
@@ -125,7 +137,7 @@ function evalPack(text,globalName){
     return (p&&p.pairs&&p.pairs.length)?p:null;
   }catch(e){return null}
 }
-function illusGo(baseText,p17,p18,illusText){
+function illusGo(baseText,p17,p18,illusText,p181){
   var rawJs='window._SWISS_ILLUS_RAW={};';
   try{
     if(illusText&&illusText.indexOf('{')===0){
@@ -145,7 +157,12 @@ function illusGo(baseText,p17,p18,illusText){
     p18pairs.push([p18.layerFind,p18.layerTemplate]);
   }
   if(p18pairs.length&&console&&console.info)console.info('swiss-fix: v1.8 pack active ('+p18pairs.length+' pieces)');
-  writeLoader(splicePairs(baseText,pairs.concat(p18pairs)));
+  var p181pairs=p181?p181.pairs.slice():[];
+  if(p181&&p181.layerFind&&p181.layerTemplate){
+    p181pairs.push([p181.layerFind,p181.layerTemplate]);
+  }
+  if(p181pairs.length&&console&&console.info)console.info('swiss-fix: v1.8.1 fix pack active ('+p181pairs.length+' pieces)');
+  writeLoader(splicePairs(baseText,pairs.concat(p18pairs,p181pairs)));
 }
 function run(baseIndex){
   if(written)return;
@@ -155,23 +172,25 @@ function run(baseIndex){
     var phJobs=PACKHEAD_PARTS.map(function(n){return fetchText(RAW17+n+'.txt')});
     var ilJobs=ILLUS_PARTS.map(function(n){return fetchText(RAW17+n+'.txt').catch(function(){return null})});
     var p18Jobs=PACK18_PARTS.map(function(n){return fetchText(RAW18+n+'.txt').catch(function(){return null})});
-    return Promise.all([baseText].concat(phJobs,ilJobs,p18Jobs));
+    var p181Jobs=PACK181_PARTS.map(function(n){return fetchText(RAW181+n+'.txt').catch(function(){return null})});
+    return Promise.all([baseText].concat(phJobs,ilJobs,p18Jobs,p181Jobs));
   }).then(function(r){
     if(written)return;
     var baseText=r.shift();
     var phB64=r.splice(0,PACKHEAD_PARTS.length).join('');
     var ilB64=r.splice(0,ILLUS_PARTS.length).join('');
-    var p18B64=r.join('');
+    var p18B64=r.splice(0,PACK18_PARTS.length).join('');
+    var p181B64=r.join('');
     if(!phB64){
       if(console&&console.warn)console.warn('swiss-fix: v1.7 pack unavailable — running v1.6');
       writeLoader(baseText);
       return;
     }
-    return Promise.all([baseText,gunzipB64(phB64),gunzipB64(ilB64||''),p18B64?gunzipB64(p18B64):Promise.resolve(null)]);
+    return Promise.all([baseText,gunzipB64(phB64),gunzipB64(ilB64||''),p18B64?gunzipB64(p18B64):Promise.resolve(null),p181B64?gunzipB64(p181B64):Promise.resolve(null)]);
   }).then(function(r){
     if(written)return;
     if(!r)return;
-    var baseText=r[0],headText=r[1],illusText=r[2],p18Text=r[3];
+    var baseText=r[0],headText=r[1],illusText=r[2],p18Text=r[3],p181Text=r[4];
     if(!headText){
       if(console&&console.warn)console.warn('swiss-fix: v1.7 pack unreadable — running v1.6');
       writeLoader(baseText);
@@ -190,7 +209,14 @@ function run(baseIndex){
     }else if(console&&console.warn){
       console.warn('swiss-fix: v1.8 pack unavailable — continuing with v1.7');
     }
-    illusGo(baseText,p17,p18,illusText);
+    var p181=null;
+    if(p181Text){
+      p181=evalPack(p181Text,'_SWISS_V181_PACK');
+      if(!p181&&console&&console.warn)console.warn('swiss-fix: v1.8.1 pack unreadable — continuing with v1.8');
+    }else if(console&&console.warn){
+      console.warn('swiss-fix: v1.8.1 pack unavailable — continuing with v1.8');
+    }
+    illusGo(baseText,p17,p18,illusText,p181);
   }).catch(function(){
     if(written)return;
     run(baseIndex+1);
