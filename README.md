@@ -45,6 +45,7 @@
 | `index.html` | หน้าเว็บ (boot) — ประกอบแอปตอน runtime จากแหล่งที่ SHA-pinned ทั้งหมด |
 | `screenshot-landing.png` | ภาพตัวอย่างหน้าแรก |
 | `build/` | สคริปต์ประกอบไฟล์ standalone สำหรับใช้ออฟไลน์ |
+| `fix181-01…06.txt` + `manifest.sha256` | fix pack v1.8.1 ปัจจุบัน (7 ชิ้น gzip+base64 ตรวจด้วย sha256) — boot ดึงจาก commit ที่ pin ไว้ สำเนาบน main เก็บไว้ตรวจสอบ/อ้างอิง |
 
 ## เวอร์ชันออฟไลน์
 
