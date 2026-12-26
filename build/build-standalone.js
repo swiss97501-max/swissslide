@@ -28,7 +28,7 @@ const PIN16 = '161bdf2fc848045a7b66b455d5745532b0b627bf';
 const PIN17 = 'cfda92cc1655d2cee843f5e4fdc9088011661031';
 const PIN18 = '02c7e6e21ddb9321b3aa1e6a2f2e4f96c4dfdee8';
 const PIN181 = '9add5ebad74fca0238f52867b9f10b91af3d0856';
-const PIN182 = '228982d7b61b6df3a5bb415e05272d50c1a30f11';
+const PIN182 = 'f73069c3ab6b3bf0b63b43ae57837bcce260d1c8';
 const RAW = 'https://raw.githubusercontent.com/swiss97501-max/swissslide/';
 const APP = 'https://raw.githubusercontent.com/swiss97501-max/swissslide/app/index.html';
 
