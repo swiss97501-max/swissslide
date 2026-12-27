@@ -69,7 +69,7 @@
 | `index.html` | หน้าเว็บ (boot) — ประกอบแอปตอน runtime จากแหล่งที่ SHA-pinned ทั้งหมด |
 | `screenshot-landing.png` | ภาพตัวอย่างหน้าแรก |
 | `build/` | สคริปต์ประกอบไฟล์ standalone สำหรับใช้ออฟไลน์ |
-| `fix183-01…04.txt` + `manifest.sha256` | fix pack v1.8.3 ปัจจุบัน (28 แพตช์, gzip+base64, ตรวจด้วย sha256) — boot ดึงจาก commit ที่ pin ไว้ สำเนาบน main เก็บไว้ตรวจสอบ/อ้างอิง |
+| `fix183-01…04.txt` + `manifest.sha256` | fix pack v1.8.3 ปัจจุบัน (29 แพตช์, gzip+base64, ตรวจด้วย sha256) — boot ดึงจาก commit ที่ pin ไว้ สำเนาบน main เก็บไว้ตรวจสอบ/อ้างอิง |
 | `fix182-01…12.txt` | fix pack v1.8.2 ก่อนหน้า (33 แพตช์ + photo-rescue layer) — ยังใช้อยู่ในลูกโซ่ boot (ขั้นตอนที่ 5) |
 | `fix181-01…06.txt` | fix pack v1.8.1 ก่อนหน้า (7 แพตช์) — ยังใช้อยู่ในลูกโซ่ boot (ขั้นตอนที่ 4) |
 
