@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-/* Build the standalone Swiss Slide Studio HTML (v1.8.2) — runs in GitHub Actions.
+/* Build the standalone Swiss Slide Studio HTML (v1.8.3) — runs in GitHub Actions.
    Fetches: v1.6 loader (pinned), v1.7 pack + illus (pinned), v1.8 pack (pinned),
-   v1.8.1 fix pack (pinned), v1.8.2 fix pack (pinned), app payload (app branch HEAD).
+   v1.8.1 fix pack (pinned), v1.8.2 fix pack (pinned), v1.8.3 fix pack (pinned),
+   app payload (app branch HEAD).
    Assembles the exact page the deployed boot serves, then writes swiss-slide-studio-standalone.html.
    NOTE: fetchText buffers chunks and decodes UTF-8 ONCE — decoding per-chunk
    corrupts multi-byte chars at TCP chunk boundaries and silently breaks patch
@@ -29,6 +30,7 @@ const PIN17 = 'cfda92cc1655d2cee843f5e4fdc9088011661031';
 const PIN18 = '02c7e6e21ddb9321b3aa1e6a2f2e4f96c4dfdee8';
 const PIN181 = '9add5ebad74fca0238f52867b9f10b91af3d0856';
 const PIN182 = 'f73069c3ab6b3bf0b63b43ae57837bcce260d1c8';
+const PIN183 = '5716be5551b29027e05eeb6f025ea0d33c9742b1';
 const RAW = 'https://raw.githubusercontent.com/swiss97501-max/swissslide/';
 const APP = 'https://raw.githubusercontent.com/swiss97501-max/swissslide/app/index.html';
 
@@ -62,6 +64,12 @@ const APP = 'https://raw.githubusercontent.com/swiss97501-max/swissslide/app/ind
     ph182 += await fetchText(RAW + PIN182 + '/fix182-' + String(i).padStart(2, '0') + '.txt');
   }
 
+  console.log('fetching v1.8.3 fix pack (4 parts)...');
+  let ph183 = '';
+  for (let i = 1; i <= 4; i++) {
+    ph183 += await fetchText(RAW + PIN183 + '/fix183-' + String(i).padStart(2, '0') + '.txt');
+  }
+
   console.log('fetching app payload (app branch)...');
   const payload = await fetchText(APP);
   if (payload.indexOf('<!doctype') === -1 && payload.indexOf('<!DOCTYPE') === -1) throw new Error('bad payload');
@@ -72,6 +80,7 @@ const APP = 'https://raw.githubusercontent.com/swiss97501-max/swissslide/app/ind
   const p18Text = gunzipB64(ph18);
   const p181Text = gunzipB64(ph181);
   const p182Text = gunzipB64(ph182);
+  const p183Text = gunzipB64(ph183);
 
   console.log('evaluating packs...');
   globalThis.window = {};
@@ -87,6 +96,9 @@ const APP = 'https://raw.githubusercontent.com/swiss97501-max/swissslide/app/ind
   new Function(p182Text)();
   const p182 = globalThis.window._SWISS_V182_PACK;
   if (!p182 || !p182.pairs || !p182.pairs.length) throw new Error('v1.8.2 pack unreadable');
+  new Function(p183Text)();
+  const p183 = globalThis.window._SWISS_V183_PACK;
+  if (!p183 || !p183.pairs || !p183.pairs.length) throw new Error('v1.8.3 pack unreadable');
 
   console.log('building illus raw map...');
   let rawJs = 'window._SWISS_ILLUS_RAW={};';
@@ -114,8 +126,12 @@ const APP = 'https://raw.githubusercontent.com/swiss97501-max/swissslide/app/ind
   if (p182.layerFind && p182.layerTemplate) {
     p182pairs.push([p182.layerFind, p182.layerTemplate]);
   }
-  pairs = pairs.concat(p18pairs, p181pairs, p182pairs);
-  console.log('total pairs (with v1.8.2):', pairs.length);
+  let p183pairs = p183.pairs.slice();
+  if (p183.layerFind && p183.layerTemplate) {
+    p183pairs.push([p183.layerFind, p183.layerTemplate]);
+  }
+  pairs = pairs.concat(p18pairs, p181pairs, p182pairs, p183pairs);
+  console.log('total pairs (with v1.8.3):', pairs.length);
 
   console.log('extracting base loader PATCHES...');
   const m = loader.match(/var PATCHES = \[([\s\S]*?)\n  \];/);
