@@ -3686,6 +3686,18 @@ function importEditable(deck, viaQuotaFail){
         window.SWISS.toast(viaQuotaFail ? 'Loaded as editable copy \u2014 browser storage was full'
                                         : 'Shared deck loaded \u2014 it is yours to edit');
       } catch (e) {}
+      /* if this tab was presenting (same-tab #v= -> #e= switch or quota fallback), land in the editor */
+      setTimeout(function(){
+        try {
+          if (document.querySelector('.presentation-shell')) {
+            var ex = Array.prototype.filter.call(document.querySelectorAll('button'), function(b2){
+              var t = (b2.textContent || '') + ' ' + (b2.getAttribute('aria-label') || '');
+              return /exit presentation/i.test(t);
+            });
+            if (ex[0]) ex[0].click();
+          }
+        } catch (e) {}
+      }, 350);
       return;
     }
     if (r && !r.ok) { hideLoader(); showError(r.error || 'This deck could not be imported.'); return }
