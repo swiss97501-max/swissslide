@@ -915,3 +915,20 @@ html body .topbar .topbar-left .ws-home-btn{
 }
 </style>
 <!--/v206-mobile-home-dedupe-->
+
+<!--v209-topbar-actions-overflow-->
+<style id="ws-v209-topbar-overflow">
+/* v209 fix (viewport <= 359px, e.g. iPhone SE 1st-gen 320px): the editor topbar
+   actions row (Undo / Redo / Import / Share / Present) is content-sized and
+   .app-shell has overflow:hidden, so at 320px the Present button was clipped
+   ~29px past the right edge (visible in PHASE-2 responsive audit). At >=360px
+   the row fits exactly, so this media query only touches truly clipped widths.
+   Fix: let the actions row scroll horizontally (swipe to reach Present),
+   keep every button at full size, hide the scrollbar. No layout change >=360px. */
+@media (max-width:359px){
+  html body .topbar .topbar-actions{min-width:0;flex:1 1 auto;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-ms-overflow-style:none}
+  html body .topbar .topbar-actions::-webkit-scrollbar{display:none}
+  html body .topbar .topbar-actions>*{flex-shrink:0}
+}
+</style>
+<!--/v209-topbar-actions-overflow-->
