@@ -1,118 +1,112 @@
 # Swiss Slide Studio
 
-แอปทำสไลด์ 16:9 ที่รันในเบราว์เซอร์ทั้งหมดในไฟล์เดียว — ไม่มีเซิร์ฟเวอร์ ไม่ต้องสมัครสมาชิก ข้อมูลอยู่ในเครื่องผู้ใช้
+A 16:9 presentation editor that runs entirely in the browser from a single file — no server, no sign-up, your data stays on your device.
 
 **👉 https://swiss97501-max.github.io/swissslide/**
 
-## ฟีเจอร์หลัก
+## Highlights
 
-- **เอดิเตอร์สไลด์ 16:9**: วาง ย้าย ย่อ-ขยาย หมุน วัตถุบนผืนผ้าใบ พร้อม undo/redo, จัดเรียงอัตโนมัติ (Align), ตัวดูดแม่เหล็ก (Magnetic Snap) ที่ดูดวัตถุให้เข้าแนวเดียวกันทั้งแนวตั้ง-แนวนอนพร้อมเส้นประบอกแนวระหว่าง 2 วัตถุ และ Distribute จัดระยะห่างวัตถุในสไลด์ให้เท่ากัน
-- **วัตถุหลายชนิด**: ข้อความ, รูปทรง, ตัวเลข/เมทริก, กราฟ (bar/donut/line…), รูปภาพ, สมการ LaTeX, งานกราฟิก (elements/illustrations) กว่า 180 ชิ้น
-- **ปรับทรงวัตถุ (Appearance)**: Opacity, เส้นขอบ (Stroke) กับ Drop Shadow — ตั้งค่าได้ทีละวัตถุ เซฟลงในไฟล์เด็ค
-- **ธีมและเลย์เอาต์**: ธีมสี/ฟอนต์สลับได้ทั้งเด็ค, การ์ดเลย์เอาต์ 54 แบบ, หน้าปก–สารบัญ–หน้าจบ
-- **โหมดนำเสนอ**: เต็มจอ ควบคุมด้วยคีย์บอร์ด/คลิก, เลือกเอฟเฟกต์เปลี่ยนสไลด์ได้ (None / Fade / Slide)
-- **ส่งออกครบ**: JSON (โมเดลเด็คเต็ม), SVG (เวกเตอร์ ฝังฟอนต์), PDF (ทุกสไลด์ คมชัดระดับพิกเซล), PNG (ทุกสไลด์ แพ็กเป็น ZIP 2560×1440)
-- **แชร์ได้โดยไม่มีเซิร์ฟเวอร์ของตัวเอง**: สร้างลิงก์ที่ฝังเด็คทั้งชุดลงใน URL หรืออัปขึ้น GitHub Gist ให้ผู้รับเปิดดูแบบ read-only
-- **Live Collaboration**: แชร์ลิงก์ให้คนอื่นเข้ามาแก้สไลด์พร้อมกันแบบเรียลไทม์ — การแก้ไขทุกครั้งซิงก์ภายใน ~1 วินาทีผ่าน MQTT relay สาธารณะ (broker.emqx.io สำรองด้วย hivemq.com) พร้อมแถบ LIVE และรายชื่อผู้ร่วมแก้ไขบนแถบด้านบน ถ้า relay ต่อไม่ได้ ระบบถอยไปซิงก์ผ่าน GitHub Gist ทุกไม่กี่วินาทีโดยอัตโนมัติ
-- **นำเข้า-ส่งออกข้อมูลเด็ค**: นำเข้า JSON กลับมาแก้ต่อได้ รวมถึงไฟล์ `.swiss` (บีบอัด)
-- **ฟอนต์ไทย-อังกฤษฝังครบ** ทั้งโหมดเอดิเตอร์และโหมดนำเสนอ ไม่ดึงฟอนต์จากอินเทอร์เน็ต
+- **16:9 slide editor**: place, move, resize and rotate objects on the canvas with full undo/redo, one-click **Align**, **magnetic snapping** that pulls objects onto shared rows/columns (with dashed alignment guides and a dashed connector between the two aligned objects), and **Distribute** for even spacing across the slide.
+- **Rich object types**: text, shapes, numbers/metrics, charts (bar/donut/line…), images, LaTeX equations, and an element library with **92 Swiss graphics + 84 hand-drawn illustrations** — every one verified to load.
+- **48 font families**: from Display Narrow to Blackletter, plus 9 new embedded display faces (Alfa Slab One, Bebas Neue, Bungee, Caveat, Orbitron, Permanent Marker, Quicksand, Special Elite, Righteous). The font picker **previews every family in its own typeface** — each row is set in the font it selects, with a search field to filter.
+- **Per-object appearance**: Opacity, Stroke and Drop Shadow — set per object, saved in the deck file.
+- **Themes & layouts**: deck-wide color/font themes, 54 layout cards, cover/TOC/closing pages.
+- **Present mode**: full-screen with keyboard/click control and selectable slide transitions (None / Fade / Slide).
+- **Complete export**: JSON (full deck model), SVG (vector, fonts embedded), PDF (every slide, pixel-crisp), PNG (every slide in a ZIP at 2560×1440).
+- **Serverless sharing**: create a link that encodes the deck in the URL, or upload to a GitHub Gist for a read-only viewer.
+- **Live Collaboration**: share a link and edit the same deck together in near real time. Pressing **Start live session** flips your workspace to LIVE **instantly** — the URL becomes the live link right away and the LIVE panel opens with it. A status chip in the top bar always shows whether the deck is live (**NOT LIVE** / **LIVE**). Going **Home** always leaves the session and clears the live link, and opening a different deck stops the session automatically so nothing is ever synced into the wrong deck. Edits sync in ~0.2–1 s through a public MQTT relay (broker.emqx.io, hivemq.com fallback); if the relay is unreachable the app automatically falls back to GitHub Gist sync every few seconds.
+- **Deck import/export**: bring JSON back in for further editing, including compressed `.swiss` files.
+- **Thai + Latin fonts fully embedded** — editor and presentation never fetch fonts from the internet.
 
-## วิธีใช้
+## How to use
 
-1. เปิดลิงก์ด้านบน รอโหลด (ไฟล์เดียว ~3.2 MB รวมฟอนต์ทั้งหมด)
-2. กด **Create new deck** หรือเปิดเด็คเดิมจากหน้าแรก — งานเซฟอัตโนมัติลง localStorage ทุกครั้งที่แก้
-3. แทรกวัตถุจากปุ่ม **+ Insert**, ปรับคุณสมบัติที่แผงขวา (Inspector) เปลี่ยนธีม/เลย์เอาต์ที่แท็บ **Design**
-4. เมื่อเลือกวัตถุ แผง **Appearance** ให้ตั้ง Opacity / Stroke / Drop Shadow ได้
-5. แท็บ **Design** มีปุ่ม **Distribute** (จัดระยะวัตถุทั้งสไลด์) และหัวข้อ **Transition** (เลือกเอฟเฟกต์ตอนนำเสนอ)
-6. ปุ่ม **Export** มี JSON / SVG / PDF / PNG (ZIP) — ปุ่ม **Share** สร้างลิงก์แชร์ และกล่อง **LIVE COLLABORATION** ในไดอะล็อกเดียวกันเริ่มเซสชันแก้ร่วมแบบเรียลไทม์ กดแถบ LIVE บนแถบด้านบนเพื่อดูลิงก์ ผู้ร่วมแก้ไข และปุ่มหยุดเซสชัน
+1. Open the link above and wait for the single ~3.5 MB file (all fonts included) to load.
+2. Press **Create new deck** or open an existing deck from the home screen — work is auto-saved to localStorage on every change.
+3. Insert objects from the **+ Insert** button, edit properties in the right **Inspector**, switch theme/layout in the **Design** tab.
+4. With a text object selected, the **font picker** shows every family previewed in its own typeface — click a row to apply it.
+5. When an object is selected, the **Appearance** section sets Opacity / Stroke / Drop Shadow.
+6. The **Design** tab has **Distribute** (even spacing for all objects) and the **Transition** picker used in Present mode.
+7. **Export** gives JSON / SVG / PDF / PNG (ZIP). **Share** creates a share link, and the **LIVE COLLABORATION** box in the same dialog starts a realtime co-editing session. While a session is live, the **LIVE pill** in the top bar shows transport status and co-editors — click it for the link, the editor list and the stop button. When no session is live, the **NOT LIVE** chip sits in the same spot; click it to jump straight to the live box.
 
-### คีย์ลัด
+### Keyboard shortcuts
 
-- เอดิเตอร์: `Cmd/Ctrl+K` command palette · `Cmd/Ctrl+Z` / `Shift+Cmd/Ctrl+Z` undo/redo · `Cmd/Ctrl+D` ทำซ้ำวัตถุ · `Delete` ลบวัตถุ · ลูกศรขยับวัตถุ (กด `Shift` คู่กันเพื่อขยับละเอียด)
-- โหมดนำเสนอ: `←`/`→`/`Space` เลื่อนสไลด์ · `F` เต็มจอ · `Esc` ออก
+- Editor: `Cmd/Ctrl+K` command palette · `Cmd/Ctrl+Z` / `Shift+Cmd/Ctrl+Z` undo/redo · `Cmd/Ctrl+D` duplicate object · `Delete` delete object · arrow keys nudge (hold `Shift` together for fine steps)
+- Present mode: `←`/`→`/`Space` change slide · `F` full screen · `Esc` exit
 
-## วิธีทำงาน
+## How it works
 
-- **ไฟล์เดียวจบ**: `index.html` รวม HTML + CSS + JavaScript + ฟอนต์ (base64) ทั้งหมด ~3.2 MB เปิดจากดิสก์ผ่าน `file://` ก็ทำงานได้ครบ (ยกเว้นการแชร์ลิงก์ที่ต้องออนไลน์)
-- **ข้อมูลทั้งหมดอยู่ใน localStorage**: เด็คปัจจุบันที่ key `swissslide-deck`, เด็คแต่ละชุดที่ `swissslide-deck-<id>`, รายการเวิร์กสเปซที่ `swissslide-workspaces` — ไม่มีข้อมูลส่งออกนอกเครื่อง เว้นแต่ผู้ใช้กดแชร์หรือส่งออกเอง
-- **โมเดลข้อมูล**: เด็ค = `{id, title, theme, transition, slides[]}` สไลด์ = `{id, title, background, notes, elements[]}` วัตถุ = `{id, kind, x, y, w, h, content, opacity, strokeW, strokeC, shadow…}` โดย x/y/w/h เป็นเปอร์เซ็นต์ของผืนผ้าใบ
-- **การเรนเดอร์**: วัตถุแต่ละชนิดมีเทมเพลตสไตล์ของตัวเอง (ตำแหน่ง/ขนาด/สี) แล้วเบราว์เซอร์วาดปกติ — สมการใช้ MathJax โหลดเมื่อจำเป็น
-- **การส่งออกเชิงภาพ (PDF/PNG)**: คลื่นยีคลาสโมเดลของสไลด์ → ฝังฟอนต์ที่ใช้ → วาดลง canvas 2560×1440 → บรรจุเป็น PDF (เขียนไบนารีในตัว) หรือ PNG ใน ZIP (ห้าม transition ระหว่างแรสเตอร์เพื่อความถูกสี)
-- **การแชร์**: บีบอัดเด็คเป็น base64 ฝังลง hash ของ URL สำหรับเด็คเล็ก หรืออัปเป็น Gist สำหรับเด็คใหญ่ ผู้รับเปิดลิงก์แล้วเห็นโหมดนำเสนอแบบ read-only
-- **Live Collaboration**: เซสชัน = Gist ลับ 1 ชุด (เก็บสแนปช็อตเด็คเป็นข้อมูลคงอยู่) + ห้อง MQTT `swissslide/live/<gist id>` บน relay สาธารณะ ทุกคลิเอนต์เขียน MQTT 3.1.1 เองใน ~150 บรรทัด (ไม่ใช้ไลบรารี) ส่งเด็คเต็มแบบ last-write-wins (เทียบแฮชที่ไม่นับ version/updatedAt กันวนกลับ) หัวใจความเร็วอยู่ที่ relay (~0.2–0.8 วินาที) ส่วน Gist เป็นสำรองทุก 10 วินาที และกลายเป็นเส้นทางหลักอัตโนมัติเมื่อ relay ต่อไม่ได้
+- **One file, everything inside**: `index.html` carries HTML + CSS + JavaScript + base64 fonts, ~3.5 MB. Opening it from disk via `file://` works fully (only link sharing needs to be online).
+- **All data lives in localStorage**: the current deck at `swissslide-deck`, individual decks at `swissslide-deck-<id>`, the workspace list at `swissslide-workspaces`. Nothing leaves the device unless you explicitly share or export.
+- **Data model**: deck = `{id, title, theme, transition, slides[]}`, slide = `{id, title, background, notes, elements[]}`, element = `{id, kind, x, y, w, h, content, opacity, strokeW, strokeC, shadow…}` where x/y/w/h are percentages of the canvas.
+- **Rendering**: each object kind has its own style template (position/size/color) and the browser paints it natively; equations use MathJax, loaded lazily.
+- **Visual export (PDF/PNG)**: the slide model is cloned into an SVG `foreignObject`, document fonts are awaited, then rasterized onto a 2560×1440 canvas and packed as PDF (written byte-by-byte in-app) or PNG in a ZIP (no transitions during raster for exact colors).
+- **Sharing**: the deck is compressed to base64 and embedded in the URL hash for small decks, or uploaded to a Gist for large ones. Recipients open a read-only presentation view.
+- **Live Collaboration**: a session = one secret Gist (durable deck snapshot) + an MQTT room `swissslide/live/<gist id>` on a public relay. Every client speaks MQTT 3.1.1 itself in ~150 lines (no library) and publishes the full deck last-write-wins (compared by a content hash that ignores version/updatedAt to avoid echo loops). Starting a session flips the UI to LIVE optimistically before the Gist even exists, then adopts the created link. Connection generations guard the relay handshake so a stop during connect can never resurrect a dead socket. The Gist is the ~10 s durability snapshot and becomes the sole transport automatically when the relay is unreachable.
 
-## แผนภาพเว็บ
+## Web diagram
 
 ```mermaid
 flowchart TD
-    A["index.html (~3.2 MB)<br/>HTML + CSS + JS + ฟอนต์ base64"] --> B[โหลดหน้า]
-    B --> C[หน้าแรก Home]
-    C -->|Create / Open| D[โหมดเอดิเตอร์]
-    D --> D1[Sidebar: รายการสไลด์]
-    D --> D2[Canvas: วาด/แก้วัตถุ]
-    D --> D3[Inspector: คุณสมบัติ + Appearance]
-    D --> D4[Design: ธีม เลย์เอาต์ Distribute Transition]
-    D -->|Present| E[โหมดนำเสนอ เต็มจอ]
+    A["index.html (~3.5 MB)<br/>HTML + CSS + JS + base64 fonts"] --> B[Page load]
+    B --> C[Home]
+    C -->|Create / Open| D[Editor]
+    D --> D1[Sidebar: slide list]
+    D --> D2[Canvas: draw / edit objects<br/>magnetic snap + dashed guides]
+    D --> D3[Inspector: properties + Appearance<br/>font picker with live previews]
+    D --> D4[Design: themes, layouts,<br/>Distribute, Transition]
+    D -->|Present| E[Present mode, full screen]
     D -->|Export| F1[JSON]
-    D -->|Export| F2[SVG]
-    D -->|Export| F3[PDF / PNG-ZIP<br/>ผ่าน canvas 2560x1440]
-    D -->|Share| G[ลิงก์แชร์ URL / Gist]
-    D -->|Live session| H[LIVE COLLABORATION<br/>MQTT relay + Gist สำรอง]
+    D -->|Export| F2[SVG, fonts embedded]
+    D -->|Export| F3[PDF / PNG-ZIP<br/>via 2560x1440 canvas]
+    D -->|Share| G[Share link URL / Gist<br/>read-only receiver]
+    D -->|Start live| H[LIVE COLLABORATION<br/>status chip: NOT LIVE / LIVE<br/>MQTT relay + Gist fallback]
+    H -->|Home| C
     E -->|Esc| D
-    C -.เด็คทั้งหมด.- LS[(localStorage)]
-    D -.เซฟอัตโนมัติ.- LS
+    C -.all decks.- LS[(localStorage)]
+    D -.auto-save.- LS
 ```
 
-## ไฟล์ใน repo
+## Files in this repo
 
-| ไฟล์ | หน้าที่ |
+| File | Purpose |
 | --- | --- |
-| `index.html` | ตัวแอปทั้งหมด — เปิดได้ทันทีไม่ต้องประกอบระบบใด ๆ |
-| `README.md` | คู่มือนี้ |
-| `manifest.sha256` | ผลรวม SHA-256 ของไฟล์ที่เผยแพร่ ไว้ตรวจความถูกต้อง |
+| `index.html` | The entire app — open it directly, nothing to build |
+| `README.md` | This manual |
+| `manifest.sha256` | SHA-256 checksums of the published files, for integrity checks |
 
 ## Benchmark
 
-**เครื่องมือสาธารณะ — Lighthouse 13.9.1** (Chrome headless, วัดจากไฟล์ build เดียวกับที่เผยแพร่):
+**Measured locally on Chromium, network uncapped (localhost, 5 runs, v2.3.0 build):**
 
-| Preset | Performance | Accessibility | Best Practices | SEO | FCP | TBT | CLS |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Mobile (ค่าเริ่มต้น, จำลอง Slow 4G) | 38 | 86 | 96 | 100 | 16.2 s | 700 ms | 0.018 |
-| Desktop | 70 | 94 | 96 | 100 | 2.7 s | 10 ms | 0.004 |
+- Home page becomes interactive: DOMContentLoaded ~230 ms, First Contentful Paint ~304 ms (median) for the ~3.5 MB single file — the trade for full offline capability and zero servers
+- Slide switching in a 200-slide deck: under ~60 ms per switch (storage-batched)
+- Realtime sync between two browsers (public relay, measured in the release battery): deck title edit ~0.5 s · object drag ~1.0 s
+- Automated test suite: **110 checks** (59 regression + 25 realtime-live & magnetic-snap + 26 v2.3.0 features) — all passing, zero console errors, run against the exact build that is published
 
-ตัวเลข FCP บน mobile สูงเพราะแอปรวมทุกอย่างในไฟล์เดียว 3.2 MB (รวมฟอนต์ไทย-อังกฤษ) — แลกกับความสามารถเปิดออฟไลน์และไม่พึ่งเซิร์ฟเวอร์ใด ๆ
+## Known limitations
 
-**วัดเองบน Chromium ไม่ควบคุมความเร็วเครือข่าย (localhost, รัน 5 ครั้ง)**:
+- Images loaded from external URLs (http/https) are not drawn into PNG exports (uploaded images and the built-in graphics are data URIs, so they are unaffected)
+- Distribute works on all objects in a slide (not a selected group — multi-select is not implemented yet) and needs at least 3 objects
+- After a PNG export the object selection is cleared (so the selection frame never bakes into the image)
+- Decks that never had a Transition setting default to Fade
+- Live Collaboration: magnetic snapping affects move-drags only (never resizes) and skips rotated objects · slide content travels through a public MQTT relay (session links are unguessable, but anyone holding a link can edit) · if two people edit the same spot at once, the last save wins · decks larger than ~700 KB per sync ride the Gist path only
+- Going Home from a live deck leaves the session for you (others keep editing; rejoin any time via the live link)
 
-- เปิดหน้าแรกใช้ได้: DOMContentLoaded ~223 ms, First Contentful Paint ~276 ms
-- สลับสไลด์ในเด็ค 200 สไลด์: ~33 ms ต่อครั้ง (คงที่ทุกขนาดเด็ค 20–200 สไลด์)
-- ส่งออก PDF: ~0.38 s ต่อสไลด์ · PNG 3 สไลด์ (ZIP): ~1.6 s
-- ซิงก์เรียลไทม์ 2 แท็บ (ผ่าน relay สาธารณะ): แก้ชื่อเด็ค ~0.6–0.7 s · ลากวัตถุ ~0.8–1.2 s
-- ชุดทดสอบอัตโนมัติ: 84 ข้อ (regression 59 + ฟีเจอร์ 25) ผ่านครบ, console error 0
+## For developers
 
-## ข้อจำกัดที่ทราบ
+- Editing: change `index.html` directly and commit — the app ships as one baked file, no runtime build step
+- Extension pattern: append a "patch layer" at the end of the file (`<!--vXXX-->` with its own CSS/JS) instead of touching the minified core
+- **Console API `window.SWISS`** (browser console or test scripts):
 
-- รูปภาพที่โหลดจาก URL ภายนอก (http/https) จะไม่ถูกวาดลงในไฟล์ PNG (รูปที่อัปขึ้นเองและงานกราฟิกในตัวเป็น data URI จึงไม่มีปัญหา)
-- Distribute ทำงานกับวัตถุทั้งหมดในสไลด์ (ไม่ใช่กลุ่มที่เลือก เพราะแอปยังไม่มีการเลือกหลายวัตถุ) และต้องมีวัตถุอย่างน้อย 3 ชิ้น
-- หลังส่งออก PNG การเลือกวัตถุจะถูกยกเลิก (เพื่อไม่ให้วงเลือกติดอยู่ในภาพ)
-- เด็คที่ไม่เคยตั้งค่า Transition จะใช้ Fade เป็นค่าเริ่มต้น
-- Live Collaboration: ตัวดูดแม่เหล็กทำงานเฉพาะการลากย้าย (ไม่รบกวนการย่อ-ขยาย) และข้ามวัตถุที่หมุนอยู่ · เนื้อหาสไลด์วิ่งผ่าน relay MQTT สาธารณะ (ลิงก์เซสชันสุ่มไม่ซ้ำ แต่ถ้าลิงก์รั่วถือว่าใครมีลิงก์อ่านได้) · ถ้าสองคนแก้จุดเดียวกันพร้อมกัน ฝั่งที่เซฟทีหลังชนะ (last-write-wins) · เด็คที่ใหญ่กว่า ~700 KB ต่อซิงก์จะวิ่งทาง Gist เท่านั้น
-
-## สำหรับนักพัฒนา
-
-- แก้ไขโค้ด: แก้ `index.html` โดยตรงแล้ว commit — แอปถูก bake เป็นไฟล์เดียวแล้ว ไม่ต้องประกอบ runtime
-- รูปแบบที่ใช้ต่อยอด: ต่อท้ายไฟล์เป็น "patch layer" (`<!--vXXX-->` มี CSS/JS ของตัวเอง) โดยไม่แตะโค้ดหลักที่ minify อยู่
-- **Console API `window.SWISS`** (ใช้ใน console ของเบราว์เซอร์หรือในสคริปต์ทดสอบ):
-
-| คำสั่ง | ผล |
+| Command | Result |
 | --- | --- |
-| `SWISS.deck()` | สำเนาโมเดลเด็คปัจจุบันทั้งชุด |
-| `SWISS.activeSlide()` | id ของสไลด์ที่กำลังเปิด |
-| `SWISS.selectSlide(id)` / `SWISS.selectElement(id)` | เลือกสไลด์ / วัตถุ |
-| `SWISS.setElement({opacity:.5, strokeW:2})` | เขียนคุณสมบัติลงวัตถุที่เลือก (มี undo) |
-| `SWISS.updateSlide({...})` / `SWISS.updateDeck({...})` | แก้ค่าระดับสไลด์ / เด็ค เช่น `{transition:'slide'}` |
-| `SWISS.insert('shape:star')` | แทรกวัตถุเหมือนเมนู + Insert |
-| `SWISS.export('json' \| 'svg' \| 'pdf')` | ดาวน์โหลดไฟล์ส่งออก |
-| `SWISS.undo()` / `SWISS.redo()` / `SWISS.toast(msg)` | undo / redo / แจ้งเตือน |
+| `SWISS.deck()` | A copy of the full current deck model |
+| `SWISS.activeSlide()` | The id of the open slide |
+| `SWISS.selectSlide(id)` / `SWISS.selectElement(id)` | Select a slide / an object |
+| `SWISS.setElement({opacity:.5, strokeW:2})` | Write properties to the selected object (undoable) |
+| `SWISS.updateSlide({...})` / `SWISS.updateDeck({...})` | Change slide- / deck-level values, e.g. `{transition:'slide'}` |
+| `SWISS.insert('shape:star')` | Insert an object like the + Insert menu (also `'illus:fern'` for illustrations) |
+| `SWISS.export('json' \| 'svg' \| 'pdf')` | Download an export file |
+| `SWISS.undo()` / `SWISS.redo()` / `SWISS.toast(msg)` | Undo / redo / notify |
 
-- การทดสอบ: ใช้ Playwright กับ Chromium จริง ชุด regression 59 ข้อ (วิวพอร์ต iPad แนวตั้ง-แนวนอน, มือถือ 390 px, import/export, แชร์, ความคงทน) และชุดฟีเจอร์ 25 ข้อ (ตัวดูดแม่เหล็ก 8 ข้อ, Live Collaboration เรียลไทม์ 2 เบราว์เซอร์ผ่าน relay จริง + โหมดสำรอง Gist + มือถือ ≤1150 px) — ต้องผ่านครบก่อนเผยแพร่ทุกครั้ง
+- Testing: Playwright with real Chromium. The release gate is 110 automated checks — regression (iPad portrait/landscape viewports, mobile 390 px, import/export, share, persistence, stress), realtime collaboration (two browsers through the live public relay, Gist fallback mode, mobile ≤1150 px), magnetic snapping, and the v2.3.0 features (all 84 illustrations insert and load, 48-font picker with previews, optimistic Start Live, home exits live, deck-switch guard). All must pass before every publish.
