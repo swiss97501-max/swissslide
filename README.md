@@ -7,21 +7,21 @@ A 16:9 presentation editor that runs entirely in the browser from a single file 
 ## Highlights
 
 - **16:9 slide editor**: place, move, resize and rotate objects on the canvas with full undo/redo, one-click **Align**, **magnetic snapping** that pulls objects onto shared rows/columns (with dashed alignment guides and a dashed connector between the two aligned objects), and **Distribute** for even spacing across the slide.
-- **Rich object types**: text, shapes, numbers/metrics, charts (bar/donut/line…), images, LaTeX equations, and an element library with **92 Swiss graphics + 84 hand-drawn illustrations** — every one verified to load. Decks saved by older versions that carry malformed illustration SVGs are **repaired automatically** (on open, on import and on every live apply).
+- **Rich object types**: text, shapes, numbers/metrics, charts (bar/donut/line…), images, LaTeX equations, and an element library with **92 Swiss graphics + 84 hand-drawn illustrations** — every one verified to load. Decks saved by older versions that carry malformed illustration SVGs are **repaired automatically** (on open, on import and on every live apply). In v2.3.2 seven illustrations — **download, snail, elephant, bluebell, fish, scissors, clock** — were **redrawn** (the old art had stray marks and broken joins), and older decks are **upgraded to the new art through the same heal**, so decks that were already sent fix themselves on every participant.
 - **48 font families**: from Display Narrow to Blackletter, plus 9 embedded display faces (Alfa Slab One, Bebas Neue, Bungee, Caveat, Orbitron, Permanent Marker, Quicksand, Special Elite, Righteous). The font picker **previews every family in its own typeface** — each row is set in the font it selects. No search box, no typing: scroll the list and click. Scrolling inside the list never closes the panel, and it never pops the mobile keyboard.
 - **Per-object appearance**: Opacity, Stroke and Drop Shadow — set per object, saved in the deck file.
 - **Themes & layouts**: deck-wide color/font themes, 54 layout cards, cover/TOC/closing pages.
 - **Present mode**: full-screen with keyboard/click control and selectable slide transitions (None / Fade / Slide).
 - **Complete export**: JSON (full deck model), SVG (vector, fonts embedded), PDF (every slide, pixel-crisp), PNG (every slide in a ZIP at 2560×1440).
 - **Serverless sharing**: create a link that encodes the deck in the URL, or upload to a GitHub Gist for a read-only viewer.
-- **Live Collaboration**: share a link and edit the same deck together in near real time. Pressing **Start live session** flips your workspace to LIVE **instantly** — the URL becomes the live link right away and the LIVE panel opens with it. A status chip in the top bar always shows whether the deck is live (**NOT LIVE** / **LIVE**), and every deck card on the home screen carries a **LIVE / NOT LIVE badge** at its bottom-right corner, so you can see at a glance which deck has a session running. Going **Home** always leaves the session and clears the live link, and opening a different deck stops the session automatically so nothing is ever synced into the wrong deck. Edits sync in ~0.2–1 s through a public MQTT relay (broker.emqx.io, hivemq.com fallback); if the relay is unreachable the app automatically falls back to GitHub Gist sync every few seconds.
+- **Live Collaboration**: share a link and edit the same deck together in near real time. Pressing **Start live session** flips your workspace to LIVE **instantly** — the URL becomes the live link right away and the LIVE panel opens with it. A status chip in the top bar always shows whether the deck is live (**NOT LIVE** / **LIVE**), and every deck card on the home screen carries a **LIVE / NOT LIVE badge** at its bottom-right corner, so you can see at a glance which deck has a session running. Going **Home** keeps the session running in the background — the home address is never a live link (the URL hash is cleared), the deck card keeps its green **LIVE** badge, and re-entering the deck resumes the session and restores the live link. Opening a *different* deck stops the session automatically, and a running session can never publish a deck it does not own. Edits sync in ~0.2–1 s through a public MQTT relay (broker.emqx.io, hivemq.com fallback); if the relay is unreachable the app automatically falls back to GitHub Gist sync every few seconds.
 - **Deck import/export**: bring JSON back in for further editing, including compressed `.swiss` files.
 - **Thai + Latin fonts fully embedded** — editor and presentation never fetch fonts from the internet.
 
 ## How to use
 
 1. Open the link above and wait for the single ~3.5 MB file (all fonts included) to load.
-2. The home screen is your deck grid: press **＋ New blank deck** (or the **Start from blank** card) to create, or open any existing deck — work is auto-saved to localStorage on every change. Each deck card shows a **LIVE / NOT LIVE** badge at its bottom-right corner.
+2. The home screen is your deck grid: press **＋ New blank deck** to create, **⤓ Import JSON** (same row) to import a deck file or pasted JSON, or open any existing deck — work is auto-saved to localStorage on every change. Each deck card shows a **LIVE / NOT LIVE** badge at its bottom-right corner.
 3. Insert objects from the **+ Insert** button, edit properties in the right **Inspector**, switch theme/layout in the **Design** tab.
 4. With a text object selected, the **font picker** shows every family previewed in its own typeface — scroll the list and click a row to apply it.
 5. When an object is selected, the **Appearance** section sets Opacity / Stroke / Drop Shadow.
@@ -81,7 +81,7 @@ flowchart TD
 - Home page becomes interactive: DOMContentLoaded ~230 ms, First Contentful Paint ~304 ms (median) for the ~3.5 MB single file — the trade for full offline capability and zero servers
 - Slide switching in a 200-slide deck: under ~60 ms per switch (storage-batched)
 - Realtime sync between two browsers (public relay, measured in the release battery): deck title edit ~0.5 s · object drag ~1.0 s
-- Automated test suite: **137 checks** (59 regression + 28 features/fonts + 25 realtime-live & magnetic-snap + 25 v2.3.1 heal/badge/hero incl. end-to-end live round-trips) — all passing, zero console errors, run against the exact build that is published
+- Automated test suite: **98 checks** (59 regression incl. end-to-end live round-trips + 39 features: home layout, redrawn art + healing, fonts, live-UX, mobile) — all passing, zero console errors, run against the exact build that is published
 
 ## Known limitations
 
@@ -91,7 +91,7 @@ flowchart TD
 - Decks that never had a Transition setting default to Fade
 - Live Collaboration: magnetic snapping affects move-drags only (never resizes) and skips rotated objects · slide content travels through a public MQTT relay (session links are unguessable, but anyone holding a link can edit) · if two people edit the same spot at once, the last save wins · decks larger than ~700 KB per sync ride the Gist path only
 - The home card badge reflects live sessions of this device (any tab), refreshed on a heartbeat that expires ~20 s after the last live tab stops — it is not a remote server check
-- Going Home from a live deck leaves the session for you (others keep editing; rejoin any time via the live link)
+- Going Home from a live deck keeps the session running on this device; a page reload while Home does not rejoin it (open the deck again, or use the live link) — other editors are unaffected either way
 
 ## For developers
 
@@ -110,4 +110,4 @@ flowchart TD
 | `SWISS.export('json' \| 'svg' \| 'pdf')` | Download an export file |
 | `SWISS.undo()` / `SWISS.redo()` / `SWISS.toast(msg)` | Undo / redo / notify |
 
-- Testing: Playwright with real Chromium. The release gate is 137 automated checks — regression (iPad portrait/landscape viewports, mobile 390 px, import/export, share, persistence, stress), realtime collaboration (two browsers through the live public relay, Gist fallback mode, mobile ≤1150 px), magnetic snapping, the v2.3.0 features (all 84 illustrations insert and load, 48-font picker with previews, optimistic Start Live, home exits live, deck-switch guard) and the v2.3.1 changes (search-free picker that stays open while scrolling, retired home hero, per-card LIVE badges, legacy-SVG healing verified through a real two-client live session). All must pass before every publish.
+- Testing: Playwright with real Chromium. The release gate is 98 automated checks — 59 regression (iPad portrait/landscape viewports, mobile 390 px, import/export, share, persistence, stress, and end-to-end realtime collaboration through the live public relay) plus 39 feature checks: all 84 illustrations insert and load, the 48-font picker with previews, the home layout (Start from blank retired, Import JSON in the ＋New blank deck row, desktop + mobile), the redrawn art with legacy-deck healing (import and reopen paths), optimistic Start Live, **Home keeps the session / re-enter resumes LIVE / live link restored**, deck-switch guard, and the mobile chip. All must pass against the exact build that is published before every release.
