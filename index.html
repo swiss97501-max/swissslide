@@ -89,7 +89,7 @@ function _wsxB64(A){const N=new TextEncoder().encode(A),Z=N.length;let B="";cons
 async function _wsxRaster(A,N,Z,B){try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(j0){}const _live=document.querySelector(".canvas-wrap > .slide-canvas:not(.swx-mirror-canvas)");if(!_live)throw new Error("slide canvas not found");const _cw=Math.max(1,Math.round(_live.clientWidth||820));const _ch=_cw*9/16;const _targetW=Math.round(A*Z),_targetH=Math.round(N*Z);const _sx=_targetW/_cw,_sy=_targetH/_ch;const Q1="data:image/svg+xml;base64,"+_wsxB64(_wsxBuildSvg(_cw,_ch,_wsxUsedFamilies(_live)));const c1=new Image;await new Promise((F1,g1)=>{c1.onload=()=>F1(),c1.onerror=()=>g1(new Error("raster failed")),c1.src=Q1});try{await c1.decode()}catch(j1){}const F1=document.createElement("canvas");F1.width=_targetW,F1.height=_targetH;const g1=F1.getContext("2d");for(let _k=0;_k<3;_k++){g1.setTransform(1,0,0,1,0,0);g1.fillStyle="#ffffff";g1.fillRect(0,0,_targetW,_targetH);g1.setTransform(_sx,0,0,_sy,0,0);g1.drawImage(c1,0,0,_cw,_ch);if(_k<2)await new Promise(_r=>setTimeout(_r,45));}const T=await new Promise(Q=>F1.toBlob(Q,"image/jpeg",B));if(!T)throw new Error("jpeg encode failed");return new Uint8Array(await T.arrayBuffer());}
 function _wsxPdf(A,N,Z){const B=new TextEncoder(),G=[],Q=[],c1=[];let F1=0;const g1=A1=>{G.push(A1),F1+=A1.length},j1=A1=>g1(B.encode(A1)),T=A.length;let Q1="";for(let u3=0;u3<T;u3++)Q1+=3+u3*3+" 0 R ";j1("%PDF-1.4\n"),Q[1]=F1,j1("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"),Q[2]=F1,j1("2 0 obj\n<< /Type /Pages /Kids ["+Q1+"] /Count "+T+" >>\nendobj\n");for(let u3=0;u3<T;u3++){Q[3+u3*3]=F1,j1(3+u3*3+" 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+N+" "+Z+"] /Resources << /XObject << /Im0 "+(5+u3*3)+" 0 R >> >> /Contents "+(4+u3*3)+" 0 R >>\nendobj\n");const A1="q\n"+N+" 0 0 "+Z+" 0 0 cm\n/Im0 Do\nQ\n";Q[4+u3*3]=F1,j1(4+u3*3+" 0 obj\n<< /Length "+B.encode(A1).length+" >>\nstream\n"+A1+"endstream\nendobj\n"),Q[5+u3*3]=F1,j1(5+u3*3+" 0 obj\n<< /Type /XObject /Subtype /Image /Width 2560 /Height 1440 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+A[u3].length+" >>\nstream\n"),g1(A[u3]),j1("\nendstream\nendobj\n")}const u3=2+T*3,N1=F1;let M3="xref\n0 "+(u3+1)+"\n0000000000 65535 f \n";for(let x4=1;x4<=u3;x4++)M3+=String(Q[x4]).padStart(10,"0")+" 00000 n \n";return M3+="trailer\n<< /Size "+(u3+1)+" /Root 1 0 R >>\nstartxref\n"+N1+"\n%%EOF",j1(M3),new Blob(G,{type:"application/pdf"})}async function ov(){const A=x(e);if(!A.slides||!A.slides.length){q2("No slides to export");return}q(y,!1);const N=x(f);q2("Rendering PDF · 1/"+A.slides.length+"…"),await _wsxFrame(1);try{const Z=[];for(let B=0;B<A.slides.length;B++)Mp(A.slides[B].id),await _wsxFrame(2),Z.push(await _wsxRaster(1600,900,1.6,.9)),q2("Rendering PDF · "+(B+1)+"/"+A.slides.length+"…");Mp(N||A.slides[0].id),await _wsxFrame(2),tv((A.title.toLowerCase().replace(/[^a-z0-9ก-๙]+/g,"-").replace(/^-+|-+$/g,"")||"slides")+".pdf",_wsxPdf(Z,960,540)),q2("PDF ready · "+Z.length+" slides · 1:1 with the screen")}catch(G){try{Mp(N||A.slides[0].id)}catch(Q1){}q2("PDF export failed · "+(G&&G.message||G))}}
 function iv(){try{const A=x(h),N=document.querySelector(".canvas-wrap > .slide-canvas:not(.swx-mirror-canvas)"),Z=_wsxBuildSvg(1600,900,_wsxUsedFamilies(N));MQ((A&&A.title||"slide").toLowerCase().replaceAll(" ","-")+".svg",Z,"image/svg+xml"),q2("SVG ready · 1:1 with the screen · fonts embedded")}catch(B){q2("SVG export failed · "+(B&&B.message||B))}}
-window.SWISS={version:"2.2.0",app:"Swiss Slide Studio",
+window.SWISS={version:"2.2.1",app:"Swiss Slide Studio",
 setElement:function(A){try{r2(A&&typeof A=="object"?A:{})}catch(e){}},updateSlide:function(A){try{A&&typeof A=="object"&&D4(N=>({...N,...A}))}catch(e){}},updateDeck:function(A){try{A&&typeof A=="object"&&(q(e,{...x(e),...A}),Z4())}catch(e){}},selectedElement:function(){try{return x(T)?JSON.parse(JSON.stringify(x(T))):null}catch(e){return null}},addElement:function(A){try{if(x(n))return{ok:!1,error:"presentation"};if(!A||typeof A!="object")return{ok:!1,error:"bad element"};var o1=JSON.parse(JSON.stringify(A));delete o1.locked;o1.id=R1(o1.kind||"el");o1.x=Math.min(97,Math.max(0,Number(o1.x)||0));o1.y=Math.min(97,Math.max(0,Number(o1.y)||0));D4(N=>({...N,elements:[...N.elements,o1]}),"Element added");return{ok:!0}}catch(e){return{ok:!1,error:String(e&&e.message||e)}}},importDeck:function(A){try{var D2=a8(typeof A=="string"?JSON.parse(A):A);if(!D2||!Array.isArray(D2.slides)||!D2.slides.length)return{ok:!1,error:"No usable slides found in the JSON"};D2.id=R1("deck");D2.title=typeof D2.title=="string"&&D2.title.trim()?D2.title.trim():("Imported deck · "+new Date().toLocaleDateString("en-GB"));q(e,D2);q(f,D2.slides[0].id);q(p,null);q(s,[]);q(u,[]);q(o,"editor");Z4();try{document.querySelectorAll(".modal-backdrop button.quiet-button,.cs-back button.cs-x").forEach(function(b){b.click()})}catch(_e){}q2("Deck imported · "+D2.slides.length+" slides");return{ok:!0,deck:{id:D2.id,title:D2.title}}}catch(e){return{ok:!1,error:String(e&&e.message||e)}}},toast:function(A){try{q2(String(A))}catch(e){}},deck:function(){return JSON.parse(JSON.stringify(x(e)))},
 activeSlide:function(){return x(h)?x(h).id:null},
 selectSlide:function(A){Mp(A)},
@@ -1202,6 +1202,7 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
       ensureExportRows();
       ensureVersionBadges();
       ensureLiveSection();
+      ensureLivePill();
     }, 60);
   });
   function startUIObserver() {
@@ -1210,6 +1211,7 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
     ensureExportRows();
     ensureVersionBadges();
     ensureLiveSection();
+    ensureLivePill();
   }
 
   /* ---------- 3. Distribute ---------- */
@@ -1236,8 +1238,9 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
     S.toast(axis === 'x' ? 'Distributed horizontally · ' + els.length + ' objects' : 'Distributed vertically · ' + els.length + ' objects');
   }
 
-  /* ---------- 4. Snap guides (visual only, no state writes) ---------- */
+  /* ---------- 4. Snap guides + magnetic align (v2.2.1: real stick, dashed lines, object-to-object) ---------- */
   var snapDrag = null, snapGuides = null, snapRaf = 0;
+  var snapBase = null, snapRect0 = null, snapCr = null, snapTargets = null, snapLock = null, snapEngaged = 0, snapProbe = 0;
   function ensureGuideLayer() {
     var wrap = document.querySelector('.canvas-wrap'); if (!wrap) return null;
     if (!snapGuides) {
@@ -1248,43 +1251,124 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
     return snapGuides;
   }
   function clearGuides() { if (snapGuides) snapGuides.innerHTML = ''; }
-  function drawGuides(dragged) {
-    var canvas = document.querySelector('.canvas-wrap > .slide-canvas:not(.swx-mirror-canvas)');
-    if (!canvas || !dragged) return;
-    var cr = canvas.getBoundingClientRect(), dr = dragged.getBoundingClientRect();
-    var tol = Math.max(4, cr.width * 0.008);
-    var targets = [];
-    var others = [...canvas.querySelectorAll('.slide-element')].filter(function (n) { return n !== dragged && !dragged.contains(n); });
-    others.forEach(function (n) {
-      var r = n.getBoundingClientRect();
-      targets.push({ v: r.left + r.width / 2 }, { v: r.left }, { v: r.right });
-      targets.push({ h: r.top + r.height / 2 }, { h: r.top }, { h: r.bottom });
-    });
-    targets.push({ v: cr.left + cr.width / 2 }, { h: cr.top + cr.height / 2 }, { v: cr.left }, { v: cr.right }, { h: cr.top }, { h: cr.bottom });
-    var dcv = dr.left + dr.width / 2, dch = dr.top + dr.height / 2;
-    var vHit = null, hHit = null;
-    targets.forEach(function (t) {
-      if (t.v != null && !vHit && Math.abs(t.v - dcv) <= tol) vHit = t.v;
-      if (t.h != null && !hHit && Math.abs(t.h - dch) <= tol) hHit = t.h;
-    });
-    var html = '';
-    var lr = snapGuides.getBoundingClientRect();
-    if (vHit != null) html += '<div class="sw-snap-v" style="left:' + (vHit - lr.left) + 'px"></div>';
-    if (hHit != null) html += '<div class="sw-snap-h" style="top:' + (hHit - lr.top) + 'px"></div>';
-    if (snapGuides.innerHTML !== html) snapGuides.innerHTML = html;
-  }
+  function swEdgeOK(t) { return !(t.closest && t.closest('.resize-handle,.object-delete,.element-toolbar,.lock-badge,.canvas-empty-click')); }
+  // every shape carries "transform: rotate(0deg)" - only real rotation breaks the box math
+  function swRotDeg(sty) { var m = /transform:\s*rotate\(\s*(-?[\d.]+)deg/i.exec(sty); return !!(m && Math.abs(parseFloat(m[1])) > 0.01); }
   document.addEventListener('pointerdown', function (ev) {
     if (ev.button !== 0) return;
     var n = ev.target.closest && ev.target.closest('.slide-canvas:not(.presentation-canvas):not(.swx-mirror-canvas) .slide-element');
-    if (!n) return;
-    snapDrag = n; ensureGuideLayer();
+    if (!n || !swEdgeOK(ev.target)) return;
+    var canvas = n.closest('.slide-canvas');
+    if (swRotDeg(n.getAttribute('style') || '')) return; // rotated box lies about its edges
+    var dr = n.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
+    if (dr.width < 2 || dr.height < 2) return;
+    var targets = [];
+    [].slice.call(canvas.querySelectorAll('.slide-element')).forEach(function (o) {
+      if (o === n || n.contains(o) || o.contains(n)) return;
+      if (swRotDeg(o.getAttribute('style') || '')) return;
+      var r = o.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return;
+      targets.push({ v: [r.left, r.left + r.width / 2, r.right], h: [r.top, r.top + r.height / 2, r.bottom], r: r });
+    });
+    snapBase = { x: ev.clientX, y: ev.clientY };
+    snapRect0 = dr; snapCr = cr; snapTargets = targets;
+    snapDrag = n; snapEngaged = 0; snapLock = null;
+    ensureGuideLayer();
   }, true);
   document.addEventListener('pointermove', function (ev) {
     if (!snapDrag) return;
+    if (ev.buttons === 0) { endSnap(); return; }
+    if (!snapEngaged) {
+      if (Math.abs(ev.clientX - snapBase.x) < 3 && Math.abs(ev.clientY - snapBase.y) < 3) return;
+      snapEngaged = 1;
+      // locked / non-move presses never move the element - bail out quietly
+      clearTimeout(snapProbe);
+      var el = snapDrag, g0 = el.getAttribute('style') || '';
+      snapProbe = setTimeout(function () {
+        try { if (snapDrag === el && (el.getAttribute('style') || '') === g0) endSnap(); } catch (e) {}
+      }, 110);
+    }
+    var tol = Math.max(4, snapCr.width * 0.008);
+    // the element tracks the pointer 1:1 in screen px, so predict from the press rect
+    var L = snapRect0.left + (ev.clientX - snapBase.x);
+    var T = snapRect0.top + (ev.clientY - snapBase.y);
+    var dAnch = { v: [L, L + snapRect0.width / 2, L + snapRect0.width], h: [T, T + snapRect0.height / 2, T + snapRect0.height] };
+    var sAnch = {
+      v: [snapCr.left, snapCr.left + snapCr.width / 2, snapCr.right],
+      h: [snapCr.top, snapCr.top + snapCr.height / 2, snapCr.bottom]
+    };
+    function scan(kind) {
+      var best = 1e9, hit = null, ref = null;
+      dAnch[kind].forEach(function (a) {
+        sAnch[kind].forEach(function (t) {
+          var d = Math.abs(t - a);
+          if (d <= tol && d < best) { best = d; hit = t; ref = null; }
+        });
+        snapTargets.forEach(function (tg) {
+          tg[kind].forEach(function (t) {
+            var d = Math.abs(t - a);
+            if (d <= tol && d < best) { best = d; hit = t; ref = tg; }
+          });
+        });
+      });
+      return { t: hit, ref: ref };
+    }
+    function corrFor(kind, t) {
+      var best = 1e9, corr = 0;
+      dAnch[kind].forEach(function (a) { var d = Math.abs(t - a); if (d < best) { best = d; corr = t - a; } });
+      return corr;
+    }
+    var vHit = scan('v'), hHit = scan('h');
+    vHit.corr = vHit.t == null ? 0 : corrFor('v', vHit.t);
+    hHit.corr = hHit.t == null ? 0 : corrFor('h', hHit.t);
+    snapLock = {
+      v: vHit, h: hHit,
+      dr: { left: L + vHit.corr, top: T + hHit.corr, width: snapRect0.width, height: snapRect0.height }
+    };
+    if (vHit.corr || hHit.corr) {
+      // magnetic: rewrite the event so the core's own drag math lands on the line
+      var nx = ev.clientX + vHit.corr, ny = ev.clientY + hHit.corr;
+      try {
+        if (vHit.corr) Object.defineProperty(ev, 'clientX', { configurable: true, get: function () { return nx; } });
+        if (hHit.corr) Object.defineProperty(ev, 'clientY', { configurable: true, get: function () { return ny; } });
+      } catch (e) {}
+    }
     if (snapRaf) return;
-    snapRaf = requestAnimationFrame(function () { snapRaf = 0; drawGuides(snapDrag); });
+    snapRaf = requestAnimationFrame(function () { snapRaf = 0; drawGuides(); });
   }, true);
-  function endSnap() { snapDrag = null; clearGuides(); }
+  function drawGuides() {
+    if (!snapDrag || !snapGuides || !snapLock) return;
+    var lr = snapGuides.getBoundingClientRect();
+    var html = '';
+    function esc(x) { return Math.round(x * 10) / 10; }
+    if (snapLock.v.t != null) {
+      var x = snapLock.v.t - lr.left;
+      html += '<div class="sw-snap-v" style="left:' + esc(x) + 'px;top:' + esc(snapCr.top - lr.top) + 'px;height:' + esc(snapCr.height) + 'px"></div>';
+      if (snapLock.v.ref) { // dashed connector between the two aligned objects
+        var tr = snapLock.v.ref.r;
+        var y1 = snapLock.dr.top + snapLock.dr.height / 2, y2 = tr.top + tr.height / 2;
+        html += '<div class="sw-snap-link-v" style="left:' + esc(x) + 'px;top:' + esc(Math.min(y1, y2) - lr.top) + 'px;height:' + esc(Math.abs(y2 - y1)) + 'px"></div>';
+        html += '<div class="sw-snap-dot" style="left:' + esc(x) + 'px;top:' + esc(y1 - lr.top) + 'px"></div>';
+        html += '<div class="sw-snap-dot" style="left:' + esc(x) + 'px;top:' + esc(y2 - lr.top) + 'px"></div>';
+      }
+    }
+    if (snapLock.h.t != null) {
+      var y = snapLock.h.t - lr.top;
+      html += '<div class="sw-snap-h" style="top:' + esc(y) + 'px;left:' + esc(snapCr.left - lr.left) + 'px;width:' + esc(snapCr.width) + 'px"></div>';
+      if (snapLock.h.ref) {
+        var tr2 = snapLock.h.ref.r;
+        var x1 = snapLock.dr.left + snapLock.dr.width / 2, x2 = tr2.left + tr2.width / 2;
+        html += '<div class="sw-snap-link-h" style="left:' + esc(Math.min(x1, x2) - lr.left) + 'px;top:' + esc(y) + 'px;width:' + esc(Math.abs(x2 - x1)) + 'px"></div>';
+        html += '<div class="sw-snap-dot" style="left:' + esc(x1 - lr.left) + 'px;top:' + esc(y) + 'px"></div>';
+        html += '<div class="sw-snap-dot" style="left:' + esc(x2 - lr.left) + 'px;top:' + esc(y) + 'px"></div>';
+      }
+    }
+    if (snapGuides.innerHTML !== html) snapGuides.innerHTML = html;
+  }
+  function endSnap() {
+    snapDrag = null; snapLock = null; clearGuides();
+    try { tryApplyQueued(); } catch (e) {} // v2.2.1: apply collab decks that waited out the drag
+  }
   document.addEventListener('pointerup', endSnap, true);
   document.addEventListener('pointercancel', endSnap, true);
 
@@ -1441,7 +1525,7 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
 
 
   /* ---------- v2.2.0: version badges (visible version, per owner request) ---------- */
-  var APPV = 'v2.2.0';
+  var APPV = 'v2.2.1';
   function ensureVersionBadges() {
     var home = document.querySelector('.home-shell');
     if (home && !document.getElementById('sw-version-badge')) {
@@ -1471,7 +1555,7 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
   }, true);
 
   /* ---------- v2.2.0: Live collaboration (gist-backed, last-write-wins) ---------- */
-  var LIVE = { active: false, gist: null, lastPush: null, lastRemote: null, pushing: false, applying: false, backoff: 0, stopped: false };
+  var LIVE = { active: false, gist: null, lastPush: null, lastRemote: null, pushing: false, applying: false, backoff: 0, stopped: false, cid: null, who: null, mqH: null, applyQH: null, forceGist: 0, lastGistAt: 0, lastPollAt: 0, applyQueued: null };
   var TOKEN_URL = 'https://gist.githubusercontent.com/swiss97501-max/42200d8b8105658ae74bb90615ad6c02/raw/';
   var tokenPromise = null;
   function swToken() {
@@ -1550,58 +1634,110 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
     var body = { description: 'Live \u00b7 ' + String((S.deck() || {}).title || 'Deck').slice(0, 80), public: false, files: { 'deck.json': { content: j } } };
     swApi('PATCH', '/gists/' + LIVE.gist, body).then(function (r) {
       LIVE.pushing = false;
-      if (r.ok) { LIVE.lastPush = nh; LIVE.lastRemote = nh; LIVE.backoff = 0; LIVE.backoffUntil = 0; LIVE.warned = 0; }
+      if (r.ok) { LIVE.lastPush = nh; LIVE.backoff = 0; LIVE.backoffUntil = 0; LIVE.warned = 0; LIVE.lastGistAt = Date.now();
+        // a deck may have been applied while this PATCH was in flight - never downgrade lastRemote/mqH (AgentE #7)
+        if (swNormHash(S.deck()) === nh) { LIVE.lastRemote = nh; LIVE.mqH = nh; } }
       else if (r.status === 403 || r.status === 429) {
         LIVE.backoff = Math.min(60000, (LIVE.backoff || 0) * 2 + 15000);
         LIVE.backoffUntil = Date.now() + LIVE.backoff;
         if (!LIVE.warned) { LIVE.warned = 1; S.toast('Live: saving throttled \u2014 retrying'); }
       } else if (r.status === 404 || r.status === 410) {
-        LIVE.active = false; liveTitle(false); liveClear(LIVE.gist);
+        LIVE.active = false; mqStop(); liveTitle(false); liveClear(LIVE.gist);
         S.toast('Live session ended (gist removed)');
       }
     }).catch(function () { LIVE.pushing = false; LIVE.backoffUntil = Date.now() + (LIVE.backoff || 0) + 10000; });
   }
   function liveValidDeck(d) {
     if (!d || typeof d !== 'object' || !Array.isArray(d.slides) || !d.slides.length) return false;
-    for (var i = 0; i < d.slides.length; i++) { var s = d.slides[i]; if (!s || typeof s !== 'object' || !s.id || !Array.isArray(s.elements)) return false; }
+    for (var i = 0; i < d.slides.length; i++) {
+      var s = d.slides[i];
+      if (!s || typeof s !== 'object' || !s.id || !Array.isArray(s.elements)) return false;
+      for (var j = 0; j < s.elements.length; j++) { var el = s.elements[j]; if (!el || typeof el !== 'object' || !el.id || typeof el.kind !== 'string') return false; }
+    }
     return true;
   }
+  function swInspectorBusy() {
+    var ae = document.activeElement;
+    return !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && ae.closest && ae.closest('.inspector'));
+  }
+  // one apply path for both transports. quiet = realtime (no toast spam);
+  // the gist path keeps its toast so slow-sync users still see confirmation.
+  function liveApply(deck, h, quiet) {
+    LIVE.applying = true;
+    try {
+      // updateDeck (not importDeck): no re-normalisation, so the applied deck
+      // hashes back equal and nobody re-pushes (importDeck ping-ponged forever)
+      S.updateDeck(deck);
+      var cur = null; try { cur = S.activeSlide(); } catch (e) {}
+      var has = deck.slides.some(function (x) { return x.id === cur; });
+      if (!has) { try { S.selectSlide(deck.slides[0].id); } catch (e) {} }
+      LIVE.lastRemote = h; LIVE.lastPush = h;
+      if (!quiet) S.toast('Live \u00b7 synced changes from others');
+      swPillFlash();
+    } catch (e) { /* keep local until next poll */ }
+    setTimeout(function () { LIVE.applying = false; tryApplyQueued(); }, 400);
+  }
+  // realtime decks that arrived mid-drag / mid-typing wait here
+  function tryApplyQueued() {
+    if (!LIVE.active || LIVE.applying || !LIVE.applyQueued) return;
+    if (snapDrag || swInspectorBusy()) return;
+    var lh = swNormHash(S.deck());
+    // LWW ordering (AgentE #1): a deck queued while we were busy is STALE once local
+    // moved on (e.g. our drag committed + published after it arrived) - drop it, never apply
+    if (LIVE.applyQH != null && lh !== LIVE.applyQH) { LIVE.applyQueued = null; LIVE.applyQH = null; return; }
+    // local unsynced edits win - but a deck we already published over the relay counts
+    // as synced, or a gist cadence gap would block receiving for up to 10s (L5, found in battery)
+    if (lh !== LIVE.lastPush && lh !== LIVE.mqH) return;
+    var deck = LIVE.applyQueued, h = swNormHash(deck);
+    if (h === LIVE.lastRemote || h === LIVE.lastPush || h === LIVE.mqH) { LIVE.applyQueued = null; LIVE.applyQH = null; return; }
+    LIVE.applyQueued = null; LIVE.applyQH = null;
+    liveApply(deck, h, true);
+    LIVE.forceGist = 1; // gist must catch up with what the relay delivered
+  }
   function livePoll() {
+    LIVE.lastPollAt = Date.now();
     if (!LIVE.active || LIVE.pushing || LIVE.stopped) return;
+    if (snapDrag) return; // never swap the deck under an active drag (AgentE #8)
     swRawDeck(LIVE.gist).then(function (tx) {
       var deck = null;
       try { deck = JSON.parse(tx); } catch (e) { return; }
       if (!liveValidDeck(deck)) return;
       var h = swNormHash(deck);
-      if (h === LIVE.lastRemote || h === LIVE.lastPush) return;
+      if (h === LIVE.lastRemote || h === LIVE.lastPush || h === LIVE.mqH) return;
       // our own unsynced edits win this round: skip the pull, our push is next
       if (swNormHash(S.deck()) !== LIVE.lastPush) return;
       // don't yank the deck while someone is typing in the inspector
       var ae = document.activeElement;
       if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && ae.closest && ae.closest('.inspector')) return;
       if (LIVE.applying) return;
-      LIVE.applying = true;
-      try {
-        // updateDeck (not importDeck): no re-normalisation, so the applied deck
-        // hashes back equal and nobody re-pushes (importDeck ping-ponged forever)
-        S.updateDeck(deck);
-        var cur = null; try { cur = S.activeSlide(); } catch (e) {}
-        var has = deck.slides.some(function (x) { return x.id === cur; });
-        if (!has) { try { S.selectSlide(deck.slides[0].id); } catch (e) {} }
-        LIVE.lastRemote = h; LIVE.lastPush = h;
-        S.toast('Live \u00b7 synced changes from others');
-      } catch (e) { /* keep local until next poll */ }
-      setTimeout(function () { LIVE.applying = false; }, 900);
+      liveApply(deck, h, false);
     }).catch(function () {});
   }
   var liveLocalTimer = setInterval(function () {
     if (!LIVE.active || LIVE.applying || LIVE.stopped) return;
     if (LIVE.backoffUntil && Date.now() < LIVE.backoffUntil) return;
     try {
-      if (swNormHash(S.deck()) !== LIVE.lastPush) livePush();
+      var dirty = swNormHash(S.deck()) !== LIVE.lastPush;
+      // realtime path: gist is the ~10s durability snapshot, not the hot path
+      if (MQL.on && (Date.now() - LIVE.lastGistAt) < 10000) return;
+      if (dirty || LIVE.forceGist) livePush();
     } catch (e) {}
   }, 2200);
-  var liveRemoteTimer = setInterval(livePoll, 4000);
+  var liveRemoteTimer = setInterval(function () {
+    if (!LIVE.active || LIVE.stopped) return;
+    // realtime path: gist poll is the 15s safety net (relay carries changes instantly)
+    if (MQL.on && (Date.now() - LIVE.lastPollAt) < 15000) return;
+    livePoll();
+  }, 4000);
+  var liveFastTimer = setInterval(function () { // v2.2.1: realtime watcher
+    if (!LIVE.active || LIVE.stopped) return;
+    try { tryApplyQueued(); } catch (e) {}
+    if (!MQL.on || LIVE.applying) return;
+    try {
+      var nh = swNormHash(S.deck());
+      if (nh !== LIVE.lastPush && nh !== LIVE.mqH) mqPubDeck();
+    } catch (e) {}
+  }, 300);
 
   function liveStart() {
     var deck = S.deck();
@@ -1612,7 +1748,8 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
       if (r.ok && r.json && r.json.id) {
         LIVE.active = true; LIVE.stopped = false; LIVE.gist = r.json.id; LIVE.warned = 0;
         LIVE.lastPush = swNormHash(S.deck()); LIVE.lastRemote = LIVE.lastPush;
-        liveState(LIVE.gist); liveTitle(true);
+        LIVE.applyQueued = null; LIVE.applyQH = null; LIVE.mqH = null; LIVE.forceGist = 0; LIVE.backoff = 0; LIVE.backoffUntil = 0; // no state may leak across sessions (AgentE #4)
+        liveState(LIVE.gist); liveTitle(true); mqStart(); ensureLivePill();
         S.toast('Live session started \u2014 share the link');
         ensureLiveSection();
       } else S.toast('Live failed (' + (r.status || 'network') + ')');
@@ -1620,7 +1757,8 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
   }
   function liveStop() {
     LIVE.stopped = true; LIVE.active = false;
-    liveTitle(false); liveClear(LIVE.gist);
+    LIVE.applyQueued = null; LIVE.applyQH = null; LIVE.mqH = null; LIVE.forceGist = 0; LIVE.backoff = 0; LIVE.backoffUntil = 0; // no state may leak into the next session (AgentE #4)
+    mqStop(); liveTitle(false); liveClear(LIVE.gist);
     S.toast('Live session stopped');
     ensureLiveSection();
   }
@@ -1634,7 +1772,7 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
     if (box) {
       // refresh existing box state
       var st = box.querySelector('.sw-live-status');
-      if (st) st.textContent = LIVE.active ? 'Live session active \u2014 edits sync both ways' : 'Let others edit this deck with you, in near real time.';
+      if (st) st.textContent = LIVE.active ? 'Live session active \u2014 realtime sync on' : 'Let others edit this deck with you, in near real time.';
       var btn = box.querySelector('.sw-live-btn');
       if (btn) { btn.textContent = LIVE.active ? 'Stop live session' : 'Start live session'; btn.disabled = false; }
       var row = box.querySelector('.sw-live-link-row');
@@ -1648,12 +1786,12 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
     sec.id = 'sw-live-box';
     sec.innerHTML =
       '<div class="sw-live-head"><span>LIVE COLLABORATION</span><span class="sw-live-dot"></span></div>' +
-      '<div class="sw-live-status">' + (LIVE.active ? 'Live session active \u2014 edits sync both ways' : 'Let others edit this deck with you, in near real time.') + '</div>' +
+      '<div class="sw-live-status">' + (LIVE.active ? 'Live session active \u2014 realtime sync on' : 'Let others edit this deck with you, in near real time.') + '</div>' +
       '<button type="button" class="sw-live-btn">' + (LIVE.active ? 'Stop live session' : 'Start live session') + '</button>' +
       '<div class="sw-live-link-row" style="' + (LIVE.active ? '' : 'display:none') + '">' +
       '<input class="sw-live-link" readonly value="' + (LIVE.active ? liveLink() : '') + '"/>' +
       '<button type="button" class="sw-live-copy">Copy</button></div>' +
-      '<div class="sw-live-note">Anyone with the link can edit. Latest save wins \u2014 avoid editing the same spot at the same moment.</div>';
+      '<div class="sw-live-note">Anyone with the link can edit. Edits sync in real time; latest save wins if you edit the same spot at once.</div>';
     modal.appendChild(sec);
     sec.querySelector('.sw-live-btn').addEventListener('click', function () { LIVE.active ? liveStop() : liveStart(); });
     sec.querySelector('.sw-live-copy').addEventListener('click', function () {
@@ -1674,10 +1812,309 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
       if (!res || !res.ok) throw new Error((res && res.error) || 'import failed');
       LIVE.active = true; LIVE.stopped = false; LIVE.gist = gist; LIVE.warned = 0;
       LIVE.lastPush = swNormHash(S.deck()); LIVE.lastRemote = remoteH;
+      LIVE.applyQueued = null; LIVE.applyQH = null; LIVE.mqH = null; LIVE.forceGist = 0; LIVE.backoff = 0; LIVE.backoffUntil = 0;
       liveTitle(true);
+      mqStart(); ensureLivePill();
       S.toast('Joined live session \u2014 your edits sync to everyone');
     }).catch(function (e) { S.toast('Live link failed \u00b7 ' + (e && e.message || e)); });
   }
+
+/* ---------- v2.2.1: realtime transport (MQTT 3.1.1 over WebSocket, public relay) ---------- */
+  var MQL = { on: false, ws: null, cid: null, base: '', tryIdx: 0, backoff: 0, reconT: 0, pingT: 0, hbT: 0, helloT: 0, lastIn: 0, closing: false };
+  var PRESENCE = {}; // cid -> {n, col, t0, t, me}
+  var SW_NAMES = ['Mint', 'Fern', 'Ploy', 'Earn', 'Ice', 'Arm', 'Best', 'Prao', 'Green', 'Bam', 'Oil', 'Namtan'];
+  var SW_COLORS = ['#e8583f', '#2a9c68', '#4a86e8', '#b694e8', '#f2a541', '#e07798', '#16a1b1', '#8a63d2'];
+  var panelOpen = false;
+  var mqPubT = 0, mqTailT = 0, mqLast = null;
+  function swEnc(t) { var b = new TextEncoder().encode(t); return [(b.length >> 8) & 255, b.length & 255].concat([].slice.call(b)); }
+  function swVlen(n) { var o = []; do { var b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; o.push(b); } while (n > 0); return o; }
+  function swPkt(head, body) { return new Uint8Array([head].concat(swVlen(body.length)).concat(body)); }
+  function mqConnectPkt(id) { return swPkt(16, swEnc('MQTT').concat([4, 2, 0, 30], swEnc(id))); }
+  function mqSubPkt(id, topic) { return swPkt(130, [(id >> 8) & 255, id & 255].concat(swEnc(topic), [0])); }
+  function mqPubPkt(topic, payload) { return swPkt(48, swEnc(topic).concat([].slice.call(new TextEncoder().encode(payload)))); }
+  function mqPub(topic, payload) { if (MQL.on && MQL.ws) { try { MQL.ws.send(mqPubPkt(MQL.base + '/' + topic, payload)); } catch (e) {} } }
+  function mqParse(u8) {
+    var type = u8[0] >> 4, i = 1, mul = 1, len = 0, b;
+    do { b = u8[i++]; len += (b & 127) * mul; mul *= 128; } while (b & 128);
+    if (type !== 3) return { type: type };
+    var tl = (u8[i] << 8) | u8[i + 1]; i += 2;
+    var td = new TextDecoder();
+    return { type: 3, topic: td.decode(u8.subarray(i, i + tl)), payload: td.decode(u8.subarray(i + tl, i + len - 2)) };
+  }
+  function mqRetry() {
+    if (!LIVE.active || LIVE.stopped) return;
+    MQL.on = false;
+    MQL.tryIdx++;
+    MQL.backoff = Math.min(30000, (MQL.backoff || 0) * 2 || 1000 + Math.floor(Math.random() * 500));
+    clearTimeout(MQL.reconT);
+    MQL.reconT = setTimeout(mqConnect, MQL.backoff);
+    renderLiveUI();
+  }
+  var mqSubId = 1;
+  function mqConnect() {
+    if (!LIVE.active || MQL.on || LIVE.stopped) return;
+    var list = (window.__SW_LIVE_BROKERS && window.__SW_LIVE_BROKERS.length) ? window.__SW_LIVE_BROKERS : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+    var url = list[MQL.tryIdx % list.length];
+    var ws;
+    try { ws = new WebSocket(url, 'mqtt'); } catch (e) { mqRetry(); return; }
+    ws.binaryType = 'arraybuffer';
+    var settled = false, retried = false;
+    var to = setTimeout(function () { if (!settled) { settled = true; retried = true; try { ws.close(); } catch (e) {} mqRetry(); } }, 5000);
+    ws.onopen = function () { try { ws.send(mqConnectPkt(MQL.cid)); } catch (e) {} };
+    ws.onmessage = function (ev) {
+      var f;
+      try { f = mqParse(new Uint8Array(ev.data)); } catch (e) { return; }
+      MQL.lastIn = Date.now();
+      if (f.type === 2) { // CONNACK
+        if (settled) return;
+        settled = true; clearTimeout(to);
+        MQL.on = true; MQL.ws = ws; MQL.backoff = 0; MQL.closing = false;
+        try {
+          ws.send(mqSubPkt(mqSubId++, MQL.base + '/deck'));
+          ws.send(mqSubPkt(mqSubId++, MQL.base + '/presence'));
+          ws.send(mqSubPkt(mqSubId++, MQL.base + '/bye'));
+          ws.send(mqSubPkt(mqSubId++, MQL.base + '/hello'));
+        } catch (e) {}
+        mqHb();
+        mqPub('hello', JSON.stringify({ c: MQL.cid })); // ask the room for a fresh snapshot
+        clearInterval(MQL.pingT);
+        MQL.pingT = setInterval(function () {
+          if (!MQL.on) return;
+          if (Date.now() - MQL.lastIn > 55000) { try { MQL.ws.close(); } catch (e) {} return; } // dead link -> reconnect
+          try { MQL.ws.send(new Uint8Array([192, 0])); } catch (e) {} // PINGREQ
+        }, 20000);
+        ensureLivePill();
+        renderLiveUI();
+      } else if (f.type === 3) {
+        if (f.topic === MQL.base + '/deck') mqDeckIn(f.payload);
+        else if (f.topic === MQL.base + '/presence') mqPresIn(f.payload);
+        else if (f.topic === MQL.base + '/bye') mqByeIn(f.payload);
+        else if (f.topic === MQL.base + '/hello') mqHelloIn(f.payload);
+      }
+    };
+    ws.onclose = function () { if (!settled) { settled = true; clearTimeout(to); } if (!MQL.closing && !retried) { retried = true; mqRetry(); } };
+    ws.onerror = function () { if (!settled) { settled = true; clearTimeout(to); } if (!MQL.closing && !retried) { retried = true; mqRetry(); } };
+  }
+  function mqStart() {
+    if (!LIVE.gist) return;
+    MQL.base = 'swissslide/live/' + LIVE.gist;
+    if (!MQL.cid) MQL.cid = 'sw' + Math.random().toString(36).slice(2, 10);
+    if (!LIVE.who) LIVE.who = {
+      n: SW_NAMES[Math.floor(Math.random() * SW_NAMES.length)],
+      col: SW_COLORS[Math.floor(Math.random() * SW_COLORS.length)]
+    };
+    PRESENCE = {};
+    PRESENCE[MQL.cid] = { n: LIVE.who.n, col: LIVE.who.col, t0: Date.now(), t: Date.now(), me: true };
+    MQL.tryIdx = 0; MQL.backoff = 0; MQL.closing = false; MQL.lastIn = Date.now();
+    // presence + prune must run even while the relay is connecting/down (AgentE #5)
+    clearInterval(MQL.hbT);
+    MQL.hbT = setInterval(mqHb, 2000);
+    mqConnect();
+  }
+  function mqStop() {
+    MQL.closing = true;
+    if (MQL.on) {
+      try {
+        mqPub('bye', JSON.stringify({ c: MQL.cid }));
+        MQL.ws.send(new Uint8Array([224, 0])); // DISCONNECT
+      } catch (e) {}
+    }
+    clearTimeout(MQL.reconT); clearInterval(MQL.pingT); clearInterval(MQL.hbT); clearTimeout(mqPubT); clearTimeout(mqTailT);
+    try { if (MQL.ws) MQL.ws.close(); } catch (e) {}
+    MQL.on = false; MQL.ws = null; PRESENCE = {};
+    panelOpen = false;
+    var pn0 = document.getElementById('sw-live-panel'); if (pn0) pn0.classList.remove('open');
+    renderLiveUI();
+  }
+  window.addEventListener('pagehide', function () {
+    if (LIVE.active && MQL.on) {
+      try { mqPub('bye', JSON.stringify({ c: MQL.cid })); MQL.ws.send(new Uint8Array([224, 0])); } catch (e) {}
+    }
+  });
+  function mqHb() {
+    if (!LIVE.active) return;
+    if (MQL.on) mqPub('presence', JSON.stringify({ c: MQL.cid, n: LIVE.who.n, col: LIVE.who.col }));
+    // prune even while the relay is down, or ghost editors persist through outages (AgentE #5)
+    var now = Date.now();
+    for (var k in PRESENCE) {
+      if (k === MQL.cid) continue;
+      if (now - PRESENCE[k].t > 6500) delete PRESENCE[k];
+    }
+    renderLiveUI();
+  }
+  function mqPresIn(tx) {
+    try {
+      var m = JSON.parse(tx);
+      if (!m || !m.c || m.c === MQL.cid) return;
+      // hardening: name coerced to a short string, color whitelisted - both are
+      // peer-controlled and end up in HTML (AgentE #3/#6)
+      var n = String(m.n == null ? 'Editor' : m.n).slice(0, 24);
+      var col = /^#[0-9a-fA-F]{3,8}$/.test(m.col || '') ? m.col : '#191918';
+      if (!PRESENCE[m.c]) PRESENCE[m.c] = { n: n, col: col, t0: Date.now(), t: Date.now() };
+      else { PRESENCE[m.c].n = n; PRESENCE[m.c].col = col; PRESENCE[m.c].t = Date.now(); }
+      renderLiveUI();
+    } catch (e) {}
+  }
+  function mqByeIn(tx) {
+    try { var m = JSON.parse(tx); if (m && m.c && m.c !== MQL.cid) { delete PRESENCE[m.c]; renderLiveUI(); } } catch (e) {}
+  }
+  function mqHelloIn(tx) {
+    try {
+      var m = JSON.parse(tx);
+      if (!m || m.c === MQL.cid) return;
+      // a fresh joiner asked for state: answer once if we are in sync
+      if (swNormHash(S.deck()) === LIVE.lastPush) {
+        clearTimeout(MQL.helloT);
+        MQL.helloT = setTimeout(function () {
+          try {
+            if (!MQL.on) return;
+            var j = JSON.stringify({ c: MQL.cid, d: S.deck() });
+            if (j.length > 700000) return; // same size guard as the hot path (AgentE #10)
+            mqPub('deck', j);
+          } catch (e) {}
+        }, 250);
+      }
+    } catch (e) {}
+  }
+  function mqDeckIn(tx) {
+    var m = null;
+    try { m = JSON.parse(tx); } catch (e) { return; }
+    if (!m || m.c === MQL.cid || !liveValidDeck(m.d)) return;
+    var h = swNormHash(m.d);
+    if (h === LIVE.lastRemote || h === LIVE.lastPush || h === LIVE.mqH) return;
+    var busy = LIVE.applying || snapDrag || swInspectorBusy();
+    if (!busy) {
+      // LWW guard: local beats remote ONLY while local is genuinely unsynced
+      // (neither the gist nor the relay has heard about it yet)
+      var lh = swNormHash(S.deck());
+      if (lh !== LIVE.lastPush && lh !== LIVE.mqH) busy = true;
+    }
+    if (busy) {
+      // stamp the local hash at enqueue time: if local moves on before the queue
+      // drains (drag commits, newer typing), this deck is stale and must never apply (AgentE #1)
+      LIVE.applyQueued = m.d; LIVE.applyQH = swNormHash(S.deck());
+      return;
+    }
+    liveApply(m.d, h, true);
+    LIVE.forceGist = 1;
+  }
+  function mqPubDeck() {
+    if (!MQL.on || !LIVE.active) return;
+    clearTimeout(mqPubT);
+    mqPubT = setTimeout(function () {
+      try {
+        var d = S.deck();
+        var nh = swNormHash(d);
+        var j = JSON.stringify({ c: MQL.cid, d: d });
+        if (j.length > 700000) return; // very large decks ride the gist path only
+        LIVE.mqH = nh;
+        mqLast = j;
+        mqPub('deck', j);
+        clearTimeout(mqTailT);
+        mqTailT = setTimeout(function () { if (mqLast && MQL.on) mqPub('deck', mqLast); }, 800); // QoS0 tail retry
+      } catch (e) {}
+    }, 150);
+  }
+  /* ---------- v2.2.1: LIVE pill (topbar) + presence panel ---------- */
+  function swPillFlash() {
+    var p = document.getElementById('sw-live-pill');
+    if (!p) return;
+    p.classList.remove('sw-lp-flash');
+    void p.offsetWidth;
+    p.classList.add('sw-lp-flash');
+  }
+  function liveTransport() { return !LIVE.active ? 'off' : (MQL.on ? 'rt' : 'slow'); }
+  function swSan(n) { return String(n == null ? '' : n).replace(/[<>&"']/g, ''); }
+  function liveIds() {
+    return Object.keys(PRESENCE).sort(function (a, b) {
+      var ta = PRESENCE[a].me ? -1 : PRESENCE[a].t0, tb = PRESENCE[b].me ? -1 : PRESENCE[b].t0;
+      return ta - tb;
+    });
+  }
+  var liveSig = '';
+  function renderLiveUI() {
+    var pill = document.getElementById('sw-live-pill');
+    var pn = document.getElementById('sw-live-panel');
+    if (!pill || !pn) return;
+    var mode = liveTransport();
+    var ids = liveIds();
+    // signature gate: rebuilding DOM here mutates the tree, which re-triggers the
+    // consolidated UI observer, which calls renderLiveUI again - without this gate
+    // an open panel re-renders in an infinite ~60ms loop (found in battery L9)
+    var sig = mode + '|' + panelOpen + '|' + (LIVE.active ? (LIVE.gist || '') : '') + '|' + ids.map(function (cid) { var u = PRESENCE[cid]; return cid + ':' + u.n + ':' + u.col + (u.me ? ':me' : ''); }).join(',');
+    if (sig === liveSig) return;
+    liveSig = sig;
+    pill.style.display = mode === 'off' ? 'none' : 'inline-flex'; // explicit: CSS default is display:none
+    pill.classList.toggle('slow', mode === 'slow');
+    var avHtml = '', n = ids.length, shown = 0;
+    ids.forEach(function (cid) {
+      if (shown >= 4) return;
+      var u = PRESENCE[cid];
+      avHtml += '<span class="sw-lp-av' + (u.me ? ' me' : '') + '" style="background:' + u.col + '" title="' + swSan(u.n) + (u.me ? ' (you)' : '') + '">' + swSan(u.n.slice(0, 2)) + '</span>';
+      shown++;
+    });
+    pill.querySelector('.sw-lp-avs').innerHTML = avHtml;
+    pill.querySelector('.sw-lp-cnt').textContent = n > 4 ? '+' + (n - 4) : '';
+    if (!panelOpen) return;
+    var rows = ids.map(function (cid) {
+      var u = PRESENCE[cid];
+      return '<div class="sw-pan-row"><span class="sw-pan-dot" style="background:' + u.col + '"></span><span class="sw-pan-name">' + swSan(u.n) + '</span>' + (u.me ? '<span class="sw-pan-you">you</span>' : '') + '</div>';
+    }).join('');
+    pn.innerHTML =
+      '<div class="sw-pan-head"><span>LIVE COLLABORATION</span><span class="sw-lp-dot' + (mode === 'slow' ? ' sw-lp-slowdot' : '') + '"></span></div>' +
+      '<div class="sw-pan-stat">' + (mode === 'rt' ? 'Realtime \u00b7 relay connected \u2014 edits sync instantly' : 'Slow sync \u00b7 GitHub only (relay unreachable)') + '</div>' +
+      '<div class="sw-pan-label">Share this link to co-edit</div>' +
+      '<div class="sw-live-link-row"><input class="sw-live-link" readonly value="' + liveLink() + '"/><button type="button" class="sw-live-copy">Copy</button></div>' +
+      '<div class="sw-pan-label">In this session \u00b7 ' + n + (n === 1 ? ' editor' : ' editors') + '</div>' +
+      '<div class="sw-pan-list">' + (rows || '<div class="sw-pan-row">waiting for others\u2026</div>') + '</div>' +
+      '<button type="button" class="sw-pan-stop">Stop live session</button>' +
+      '<div class="sw-live-note">Edits sync in real time through a public MQTT relay; the session link is unguessable. Latest save wins if two people edit the same spot at once.</div>';
+    var cp = pn.querySelector('.sw-live-copy');
+    if (cp) cp.addEventListener('click', function () {
+      var i2 = pn.querySelector('.sw-live-link');
+      try { i2.select(); document.execCommand('copy'); S.toast('Live link copied'); } catch (e) {}
+    });
+    var st = pn.querySelector('.sw-pan-stop');
+    if (st) st.addEventListener('click', function () { toggleLivePanel(false); liveStop(); });
+  }
+  function ensureLivePill() {
+    var tb = document.querySelector('.topbar .topbar-center');
+    if (!tb) return;
+    var pill = document.getElementById('sw-live-pill');
+    if (!pill) {
+      pill = document.createElement('div');
+      pill.id = 'sw-live-pill';
+      pill.title = 'Live collaboration';
+      pill.innerHTML = '<span class="sw-lp-dot"></span><span class="sw-lp-txt">LIVE</span><span class="sw-lp-avs"></span><span class="sw-lp-cnt"></span>';
+      pill.addEventListener('click', function (e) { e.stopPropagation(); toggleLivePanel(); });
+      tb.appendChild(pill);
+    }
+    if (!document.getElementById('sw-live-panel')) {
+      var pn = document.createElement('div');
+      pn.id = 'sw-live-panel';
+      pn.addEventListener('click', function (e) { e.stopPropagation(); });
+      document.body.appendChild(pn);
+    }
+    renderLiveUI();
+  }
+  function toggleLivePanel(force) {
+    panelOpen = force != null ? force : !panelOpen;
+    var pn = document.getElementById('sw-live-panel');
+    if (pn) pn.classList.toggle('open', panelOpen);
+    if (panelOpen) renderLiveUI();
+  }
+  document.addEventListener('click', function (e) {
+    if (!panelOpen) return;
+    if (e.target.closest && e.target.closest('#sw-live-panel,#sw-live-pill')) return;
+    toggleLivePanel(false);
+  }, true);
+  window.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !panelOpen) return;
+    var pn = document.getElementById('sw-live-panel');
+    if (!pn || !pn.classList.contains('open')) return;
+    toggleLivePanel(false);
+  }, true);
+  window.__swLiveDebug = { LIVE: LIVE, MQ: MQL, P: PRESENCE };
 
   /* ---------- boot ---------- */
   var started = false;
@@ -1720,3 +2157,55 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
 @media (max-width:920px){#sw-live-box{margin:12px}}
 </style>
 <!--/v220-live-viewport-->
+
+<!--v221-rt-snap-->
+<style id="ws-v221-rt-snap">
+/* v2.2.1 - LIVE pill + presence panel (always visible while a session is live) */
+#sw-live-pill{display:none;align-items:center;gap:7px;margin-left:14px;padding:4px 11px 4px 9px;border:1.5px solid #191918;border-radius:999px;background:#fffdf8;cursor:pointer;user-select:none}
+#sw-live-pill .sw-lp-dot{width:8px;height:8px;border-radius:50%;background:#2a9c68;animation:swlpPulse 1.5s ease-out infinite;flex:0 0 auto}
+#sw-live-pill.slow .sw-lp-dot{background:#f2a541;animation:none}
+#sw-live-pill .sw-lp-txt{font:800 9.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;color:#191918}
+#sw-live-pill .sw-lp-avs{display:inline-flex;margin-left:2px}
+#sw-live-pill .sw-lp-av{width:21px;height:21px;border-radius:50%;border:2px solid #fffdf8;font:700 9px Inter,system-ui,sans-serif;color:#fffaf2;display:flex;align-items:center;justify-content:center;margin-left:-6px;text-transform:lowercase}
+#sw-live-pill .sw-lp-av:first-child{margin-left:0}
+#sw-live-pill .sw-lp-av.me{border-color:#191918}
+#sw-live-pill .sw-lp-cnt{font:700 10px Inter,system-ui,sans-serif;color:#57524a;margin-left:4px}
+#sw-live-pill.sw-lp-flash{animation:swlpFlash .5s ease-out}
+@keyframes swlpPulse{0%{box-shadow:0 0 0 0 rgba(42,156,104,.55)}100%{box-shadow:0 0 0 6px rgba(42,156,104,0)}}
+@keyframes swlpFlash{0%{background:#f0ffe4}100%{background:#fffdf8}}
+#sw-live-panel{position:fixed;top:64px;right:14px;width:312px;max-width:calc(100vw - 24px);background:#fffdf8;border:1.5px solid #191918;border-radius:12px;box-shadow:0 12px 34px rgba(25,25,24,.18);z-index:470;padding:14px 14px 12px;display:none}
+#sw-live-panel.open{display:block}
+#sw-live-panel .sw-pan-head{display:flex;align-items:center;justify-content:space-between;font:800 9.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;color:#e8583f}
+#sw-live-panel .sw-lp-dot{width:8px;height:8px;border-radius:50%;background:#2a9c68;animation:swlpPulse 1.5s ease-out infinite}
+#sw-live-panel .sw-lp-slowdot{background:#f2a541;animation:none}
+#sw-live-panel .sw-pan-stat{margin:8px 0 12px;font-size:12px;color:#57524a;line-height:1.45}
+#sw-live-panel .sw-pan-label{font:800 9px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;color:#969188;text-transform:uppercase;margin:12px 0 7px}
+#sw-live-panel .sw-pan-list{display:flex;flex-direction:column;gap:6px}
+#sw-live-panel .sw-pan-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#191918}
+#sw-live-panel .sw-pan-dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+#sw-live-panel .sw-pan-you{margin-left:auto;font:700 9.5px Inter,system-ui,sans-serif;color:#969188;border:1px solid #d8d3ca;border-radius:6px;padding:1px 6px}
+#sw-live-panel .sw-pan-stop{width:100%;padding:10px;border:2px solid #191918;background:#191918;color:#f5f2eb;border-radius:8px;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer;margin-top:13px}
+#sw-live-panel .sw-pan-stop:hover{background:#2a2925}
+#sw-live-panel .sw-live-link-row{margin-top:0}
+@media (max-width:920px){
+  #sw-live-panel{right:10px;left:10px;width:auto}
+  #sw-live-pill{margin-left:8px;padding:3px 8px 3px 7px;gap:5px}
+  #sw-live-pill .sw-lp-av{width:17px;height:17px;font-size:8px}
+}
+/* v2.2.1 - the core hides .topbar-center below 1150px; a live session must still be
+   visible there (iPad portrait and phones) - AgentE #2. The save-dot yields its space. */
+@media (max-width:1150px){
+  .topbar-center:has(> #sw-live-pill){display:flex!important}
+  .topbar-center:has(> #sw-live-pill) .save-dot{display:none!important}
+}
+@media (max-width:560px){
+  #sw-live-pill .sw-lp-txt{display:none}
+}
+/* v2.2.1 - snap guides: dashed lines + dashed connector between two objects */
+.sw-snap-layer .sw-snap-v{width:0;border-left:1.5px dashed #e8583f;background:none;opacity:.9}
+.sw-snap-layer .sw-snap-h{height:0;border-top:1.5px dashed #e8583f;background:none;opacity:.9}
+.sw-snap-layer .sw-snap-link-v{position:absolute;width:0;border-left:2px dashed #e8583f}
+.sw-snap-layer .sw-snap-link-h{position:absolute;height:0;border-top:2px dashed #e8583f}
+.sw-snap-layer .sw-snap-dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#e8583f;margin:-3.5px 0 0 -3.5px}
+</style>
+<!--/v221-rt-snap-->
