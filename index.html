@@ -89,7 +89,7 @@ function _wsxB64(A){const N=new TextEncoder().encode(A),Z=N.length;let B="";cons
 async function _wsxRaster(A,N,Z,B){try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(j0){}const _live=document.querySelector(".canvas-wrap > .slide-canvas:not(.swx-mirror-canvas)");if(!_live)throw new Error("slide canvas not found");const _cw=Math.max(1,Math.round(_live.clientWidth||820));const _ch=_cw*9/16;const _targetW=Math.round(A*Z),_targetH=Math.round(N*Z);const _sx=_targetW/_cw,_sy=_targetH/_ch;const Q1="data:image/svg+xml;base64,"+_wsxB64(_wsxBuildSvg(_cw,_ch,_wsxUsedFamilies(_live)));const c1=new Image;await new Promise((F1,g1)=>{c1.onload=()=>F1(),c1.onerror=()=>g1(new Error("raster failed")),c1.src=Q1});try{await c1.decode()}catch(j1){}const F1=document.createElement("canvas");F1.width=_targetW,F1.height=_targetH;const g1=F1.getContext("2d");for(let _k=0;_k<3;_k++){g1.setTransform(1,0,0,1,0,0);g1.fillStyle="#ffffff";g1.fillRect(0,0,_targetW,_targetH);g1.setTransform(_sx,0,0,_sy,0,0);g1.drawImage(c1,0,0,_cw,_ch);if(_k<2)await new Promise(_r=>setTimeout(_r,45));}const T=await new Promise(Q=>F1.toBlob(Q,"image/jpeg",B));if(!T)throw new Error("jpeg encode failed");return new Uint8Array(await T.arrayBuffer());}
 function _wsxPdf(A,N,Z){const B=new TextEncoder(),G=[],Q=[],c1=[];let F1=0;const g1=A1=>{G.push(A1),F1+=A1.length},j1=A1=>g1(B.encode(A1)),T=A.length;let Q1="";for(let u3=0;u3<T;u3++)Q1+=3+u3*3+" 0 R ";j1("%PDF-1.4\n"),Q[1]=F1,j1("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"),Q[2]=F1,j1("2 0 obj\n<< /Type /Pages /Kids ["+Q1+"] /Count "+T+" >>\nendobj\n");for(let u3=0;u3<T;u3++){Q[3+u3*3]=F1,j1(3+u3*3+" 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+N+" "+Z+"] /Resources << /XObject << /Im0 "+(5+u3*3)+" 0 R >> >> /Contents "+(4+u3*3)+" 0 R >>\nendobj\n");const A1="q\n"+N+" 0 0 "+Z+" 0 0 cm\n/Im0 Do\nQ\n";Q[4+u3*3]=F1,j1(4+u3*3+" 0 obj\n<< /Length "+B.encode(A1).length+" >>\nstream\n"+A1+"endstream\nendobj\n"),Q[5+u3*3]=F1,j1(5+u3*3+" 0 obj\n<< /Type /XObject /Subtype /Image /Width 2560 /Height 1440 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+A[u3].length+" >>\nstream\n"),g1(A[u3]),j1("\nendstream\nendobj\n")}const u3=2+T*3,N1=F1;let M3="xref\n0 "+(u3+1)+"\n0000000000 65535 f \n";for(let x4=1;x4<=u3;x4++)M3+=String(Q[x4]).padStart(10,"0")+" 00000 n \n";return M3+="trailer\n<< /Size "+(u3+1)+" /Root 1 0 R >>\nstartxref\n"+N1+"\n%%EOF",j1(M3),new Blob(G,{type:"application/pdf"})}async function ov(){const A=x(e);if(!A.slides||!A.slides.length){q2("No slides to export");return}q(y,!1);const N=x(f);q2("Rendering PDF · 1/"+A.slides.length+"…"),await _wsxFrame(1);try{const Z=[];for(let B=0;B<A.slides.length;B++)Mp(A.slides[B].id),await _wsxFrame(2),Z.push(await _wsxRaster(1600,900,1.6,.9)),q2("Rendering PDF · "+(B+1)+"/"+A.slides.length+"…");Mp(N||A.slides[0].id),await _wsxFrame(2),tv((A.title.toLowerCase().replace(/[^a-z0-9ก-๙]+/g,"-").replace(/^-+|-+$/g,"")||"slides")+".pdf",_wsxPdf(Z,960,540)),q2("PDF ready · "+Z.length+" slides · 1:1 with the screen")}catch(G){try{Mp(N||A.slides[0].id)}catch(Q1){}q2("PDF export failed · "+(G&&G.message||G))}}
 function iv(){try{const A=x(h),N=document.querySelector(".canvas-wrap > .slide-canvas:not(.swx-mirror-canvas)"),Z=_wsxBuildSvg(1600,900,_wsxUsedFamilies(N));MQ((A&&A.title||"slide").toLowerCase().replaceAll(" ","-")+".svg",Z,"image/svg+xml"),q2("SVG ready · 1:1 with the screen · fonts embedded")}catch(B){q2("SVG export failed · "+(B&&B.message||B))}}
-window.SWISS={version:"2.3.2",app:"Swiss Slide Studio",
+window.SWISS={version:"2.3.3",app:"Swiss Slide Studio",
 setElement:function(A){try{r2(A&&typeof A=="object"?A:{})}catch(e){}},updateSlide:function(A){try{A&&typeof A=="object"&&D4(N=>({...N,...A}))}catch(e){}},updateDeck:function(A){try{A&&typeof A=="object"&&(q(e,{...x(e),...A}),Z4())}catch(e){}},selectedElement:function(){try{return x(T)?JSON.parse(JSON.stringify(x(T))):null}catch(e){return null}},addElement:function(A){try{if(x(n))return{ok:!1,error:"presentation"};if(!A||typeof A!="object")return{ok:!1,error:"bad element"};var o1=JSON.parse(JSON.stringify(A));delete o1.locked;o1.id=R1(o1.kind||"el");o1.x=Math.min(97,Math.max(0,Number(o1.x)||0));o1.y=Math.min(97,Math.max(0,Number(o1.y)||0));D4(N=>({...N,elements:[...N.elements,o1]}),"Element added");return{ok:!0}}catch(e){return{ok:!1,error:String(e&&e.message||e)}}},importDeck:function(A){try{var D2=a8(typeof A=="string"?JSON.parse(A):A);if(!D2||!Array.isArray(D2.slides)||!D2.slides.length)return{ok:!1,error:"No usable slides found in the JSON"};D2.id=R1("deck");D2.title=typeof D2.title=="string"&&D2.title.trim()?D2.title.trim():("Imported deck · "+new Date().toLocaleDateString("en-GB"));q(e,D2);q(f,D2.slides[0].id);q(p,null);q(s,[]);q(u,[]);q(o,"editor");Z4();try{document.querySelectorAll(".modal-backdrop button.quiet-button,.cs-back button.cs-x").forEach(function(b){b.click()})}catch(_e){}q2("Deck imported · "+D2.slides.length+" slides");return{ok:!0,deck:{id:D2.id,title:D2.title}}}catch(e){return{ok:!1,error:String(e&&e.message||e)}}},toast:function(A){try{q2(String(A))}catch(e){}},deck:function(){return JSON.parse(JSON.stringify(x(e)))},
 activeSlide:function(){return x(h)?x(h).id:null},
 selectSlide:function(A){Mp(A)},
@@ -770,7 +770,7 @@ html body aside.inspector.inspector{
   box-shadow:0 20px 52px rgba(20,20,19,.22)!important;
 }
 </style>
-<script id="ws-v202-dismiss">!function(){var e=0;function t(){document.querySelectorAll(".ws-lib:not([hidden])").forEach(function(e){var t=e.querySelector(".ws-lib-x");if(t)try{t.click()}catch(e){}e.hidden=!0,e.setAttribute("aria-hidden","true")})}function s(){try{window.SWISS&&window.SWISS.closeInspector&&window.SWISS.closeInspector()}catch(e){}document.body.classList.remove("ws-insp-open","ws-rail-open");var e=document.querySelector("aside.inspector");if(e){var t=e.querySelector('button[aria-label*="Close" i],button[title*="Close" i],.ws-rail-close,.inspector-close');if(t)try{t.click()}catch(e){}}}function o(){document.body.classList.remove("ws-slides-open")}document.addEventListener("click",function(t){var s=t.target;window.__wsV202ModalPre=!!document.querySelector(".modal-backdrop");s&&s.closest&&s.closest('button.toolbar-tab, .ws-slides-toggle, .ws-drawer-toggle, .insert-menu, [role="menu"], .sw-ins-menu, .sw-insert-pop, .sw-cmdk-back, button[aria-haspopup], .topbar .secondary-button, .topbar .primary-button')&&(e=Date.now())},!0),document.addEventListener("click",function(c){var n=c.target;if(n&&n.closest&&!(Date.now()-e<80))if(document.querySelector(".ws-lib:not([hidden])"))n.closest(".ws-lib-sheet")||n.closest('button.toolbar-tab, .insert-menu, [role="menu"], .sw-ins-menu')||t();else{var i=document.querySelector(".cs-back");if(i){if(!n.closest(".cs-modal")){var r=i.querySelector(".cs-x");r&&r.click()}}else{var l=document.querySelector(".modal-backdrop");if(l){if(window.__wsV202ModalPre&&!n.closest(".modal")){var a=l.querySelector('button.quiet-button,button[aria-label*="Close" i]');a&&a.click()}}else{var u=document.querySelector(".sw-cmdk-back");u?n.closest(".sw-cmdk")||u.click():!document.body.classList.contains("ws-insp-open")&&!document.body.classList.contains("ws-rail-open")||n.closest('.topbar, .sidebar, aside.inspector, .ws-lib-sheet, button.toolbar-tab, .slide-element, .insert-menu, [role="menu"], .sw-ins-menu, .sw-insert-pop, .sw-cmdk, .ws-toast, .toast')?!document.body.classList.contains("ws-slides-open")||n.closest(".sidebar, .ws-slides-toggle, .ws-home-btn")||o():s()}}}},!1),document.addEventListener("pointerup",function(c){var n=c.target;if(n&&n.classList&&!(Date.now()-e<80))if(n.classList.contains("ws-lib-back")||n.classList.contains("ws-lib"))t();else if(n.classList.contains("ws-scrim"))s(),o();else if(n.classList.contains("cs-back")){var i=n.querySelector(".cs-x");i&&i.click()}else if(n.classList.contains("modal-backdrop")){var r=n.querySelector("button.quiet-button");r&&r.click()}},!1),document.addEventListener("keydown",function(e){if("Escape"===e.key)if(document.querySelector(".ws-lib:not([hidden])"))t();else{if(document.querySelector(".cs-back")){var c=document.querySelector(".cs-back .cs-x");if(c)return void c.click()}if(document.querySelector(".modal-backdrop")){var n=document.querySelector(".modal-backdrop button.quiet-button");if(n)return void n.click()}document.body.classList.contains("ws-insp-open")||document.body.classList.contains("ws-rail-open")?s():document.body.classList.contains("ws-slides-open")&&o()}},!0)}();</script>
+<script id="ws-v202-dismiss">!function(){var e=0;function t(){document.querySelectorAll(".ws-lib:not([hidden])").forEach(function(e){var t=e.querySelector(".ws-lib-x");if(t)try{t.click()}catch(e){}e.hidden=!0,e.setAttribute("aria-hidden","true")})}function s(){try{window.SWISS&&window.SWISS.closeInspector&&window.SWISS.closeInspector()}catch(e){}document.body.classList.remove("ws-insp-open","ws-rail-open");var e=document.querySelector("aside.inspector");if(e){var t=e.querySelector('button[aria-label*="Close" i],button[title*="Close" i],.ws-rail-close,.inspector-close');if(t)try{t.click()}catch(e){}}}function o(){document.body.classList.remove("ws-slides-open")}document.addEventListener("click",function(t){var s=t.target;window.__wsV202ModalPre=!!document.querySelector(".modal-backdrop");s&&s.closest&&s.closest('button.toolbar-tab, .ws-slides-toggle, .ws-drawer-toggle, .insert-menu, [role="menu"], .sw-ins-menu, .sw-insert-pop, .sw-cmdk-back, button[aria-haspopup], .topbar .secondary-button, .topbar .primary-button')&&(e=Date.now())},!0),document.addEventListener("click",function(c){var n=c.target;if(n&&n.closest&&!(Date.now()-e<80))if(document.querySelector(".ws-lib:not([hidden])"))n.closest(".ws-lib-sheet")||n.closest('button.toolbar-tab, .insert-menu, [role="menu"], .sw-ins-menu')||t();else{var i=document.querySelector(".cs-back");if(i){if(!n.closest(".cs-modal")){var r=i.querySelector(".cs-x");r&&r.click()}}else{var l=document.querySelector(".modal-backdrop");if(l){if(window.__wsV202ModalPre&&!n.closest(".modal")){var a=l.querySelector('button.quiet-button,button[aria-label*="Close" i]');a&&a.click()}}else{var u=document.querySelector(".sw-cmdk-back");u?n.closest(".sw-cmdk")||u.click():!document.body.classList.contains("ws-insp-open")&&!document.body.classList.contains("ws-rail-open")||n.closest('.topbar, .sidebar, aside.inspector, .ws-lib-sheet, button.toolbar-tab, .slide-element, .insert-menu, [role="menu"], .sw-ins-menu, .sw-insert-pop, .sw-cmdk, .ws-toast, .toast')?!document.body.classList.contains("ws-slides-open")||n.closest(".sidebar, .ws-slides-toggle, .ws-home-btn")||o():s()}}}},!1),document.addEventListener("pointerup",function(c){var n=c.target;if(n&&n.classList&&!(Date.now()-e<80))if(n.classList.contains("ws-lib-back")||n.classList.contains("ws-lib"))t();else if(n.classList.contains("ws-scrim"))s(),o();else if(n.classList.contains("cs-back")){var i=n.querySelector(".cs-x");i&&i.click()}else if(n.classList.contains("modal-backdrop")){var r=n.querySelector("button.quiet-button");r&&r.click()}},!1),document.addEventListener("keydown",function(e){if("Escape"===e.key||"Esc"===e.key||27===e.keyCode)if(document.querySelector(".ws-lib:not([hidden])"))t();else{if(document.querySelector(".cs-back")){var c=document.querySelector(".cs-back .cs-x");if(c)return void c.click()}if(document.querySelector(".modal-backdrop")){var n=document.querySelector(".modal-backdrop button.quiet-button");if(n)return void n.click()}document.body.classList.contains("ws-insp-open")||document.body.classList.contains("ws-rail-open")?s():document.body.classList.contains("ws-slides-open")&&o()}},!0)}();</script>
 <!--/v201-fixes-->
 
 <!--v203-button-consistency-->
@@ -1525,7 +1525,7 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
 
 
   /* ---------- v2.2.0: version badges (visible version, per owner request) ---------- */
-  var APPV = 'v2.3.2';
+  var APPV = 'v2.3.3';
   function ensureVersionBadges() {
     var home = document.querySelector('.home-shell');
     if (home && !document.getElementById('sw-version-badge')) {
@@ -1547,15 +1547,20 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
   // window capture: fires before the app's own handlers (one of them cancels Escape,
   // which is why the previous bug C existed at all)
   window.addEventListener('keydown', function (ev) {
-    if (ev.key !== 'Escape') return;
-    if (document.fullscreenElement) return; // first Esc leaves fullscreen (browser behaviour)
+    if (ev.key !== 'Escape' && ev.key !== 'Esc' && ev.keyCode !== 27) return;
     if (!document.querySelector('.presentation-shell')) return;
     var btn = [].slice.call(document.querySelectorAll('button')).find(function (b) { return /Exit presentation/i.test(b.textContent || ''); });
-    if (btn) { ev.preventDefault(); ev.stopImmediatePropagation(); btn.click(); }
+    if (!btn) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    // v2.3.3: one Esc leaves BOTH fullscreen and the presentation. Before, the first press only
+    // left fullscreen (the core handler's rule) and the owner read that as "Escape does not respond".
+    if (document.fullscreenElement) { try { var pr = document.exitFullscreen && document.exitFullscreen(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
+    btn.click();
   }, true);
 
   /* ---------- v2.2.0: Live collaboration (gist-backed, last-write-wins) ---------- */
-  var LIVE = { active: false, gist: null, lastPush: null, lastRemote: null, pushing: false, applying: false, backoff: 0, stopped: false, cid: null, who: null, mqH: null, applyQH: null, forceGist: 0, lastGistAt: 0, lastPollAt: 0, applyQueued: null, starting: 0, deckId: null };
+  var PAGE_ID = 'p' + Math.random().toString(36).slice(2, 10); // v2.3.3: identifies this page instance in the live heartbeat
+  var LIVE = { active: false, gist: null, deckTitle: '', lastPush: null, lastRemote: null, pushing: false, applying: false, backoff: 0, stopped: false, cid: null, who: null, mqH: null, applyQH: null, forceGist: 0, lastGistAt: 0, lastPollAt: 0, applyQueued: null, starting: 0, deckId: null };
   var TOKEN_URL = 'https://gist.githubusercontent.com/swiss97501-max/42200d8b8105658ae74bb90615ad6c02/raw/';
   var tokenPromise = null;
   function swToken() {
@@ -1643,7 +1648,7 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
         LIVE.backoffUntil = Date.now() + LIVE.backoff;
         if (!LIVE.warned) { LIVE.warned = 1; S.toast('Live: saving throttled \u2014 retrying'); }
       } else if (r.status === 404 || r.status === 410) {
-        LIVE.active = false; mqStop(); liveTitle(false); liveClear(LIVE.gist);
+        LIVE.active = false; mqStop(); liveTitle(false); liveClear(LIVE.gist); liveSessionClear(); // v2.3.3
         S.toast('Live session ended (gist removed)');
       }
     }).catch(function () { LIVE.pushing = false; LIVE.backoffUntil = Date.now() + (LIVE.backoff || 0) + 10000; });
@@ -1705,6 +1710,7 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
       var deck = null;
       try { deck = JSON.parse(tx); } catch (e) { return; }
       if (!liveValidDeck(deck)) return;
+      if (!liveDeckMatches()) return; // v2.3.3: another deck is open — the gist keeps the changes until the session deck is back
       var h = swNormHash(deck);
       if (h === LIVE.lastRemote || h === LIVE.lastPush || h === LIVE.mqH) return;
       // our own unsynced edits win this round: skip the pull, our push is next
@@ -1756,7 +1762,8 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
         LIVE.active = true; LIVE.stopped = false; LIVE.gist = r.json.id; LIVE.warned = 0; LIVE.starting = 0; LIVE.deckId = (S.deck() || {}).id || deck.id;
         LIVE.lastPush = swNormHash(S.deck()); LIVE.lastRemote = LIVE.lastPush;
         LIVE.applyQueued = null; LIVE.applyQH = null; LIVE.mqH = null; LIVE.forceGist = 0; LIVE.backoff = 0; LIVE.backoffUntil = 0; // no state may leak across sessions (AgentE #4)
-        liveState(LIVE.gist); liveTitle(true); mqStart(); ensureLivePill();
+        LIVE.deckTitle = String((S.deck() || {}).title || deck.title || ''); // v2.3.3
+        liveState(LIVE.gist); liveTitle(true); mqStart(); ensureLivePill(); liveSessionSave();
         try { history.replaceState(null, '', location.pathname + location.search + '#live=' + LIVE.gist); } catch (e2) {} // v2.3.0: the URL becomes the live link at once
         S.toast('Live session started \u2014 share the link');
         ensureLiveSection();
@@ -1769,12 +1776,35 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
     LIVE.stopped = true; LIVE.active = false; LIVE.starting = 0;
     try { if (/^#live=/.test(location.hash || '')) history.replaceState(null, '', location.pathname + location.search); } catch (e) {} // v2.3.0: leaving live clears the link from the URL
     LIVE.applyQueued = null; LIVE.applyQH = null; LIVE.mqH = null; LIVE.forceGist = 0; LIVE.backoff = 0; LIVE.backoffUntil = 0; // no state may leak into the next session (AgentE #4)
-    mqStop(); liveTitle(false); liveClear(LIVE.gist);
+    mqStop(); liveTitle(false); liveClear(LIVE.gist); liveSessionClear(); // v2.3.3
     S.toast('Live session stopped');
     ensureLiveSection();
   }
   function liveLink() {
     return LIVE.gist ? location.origin + location.pathname + '#live=' + LIVE.gist : '';
+  }
+  // v2.3.3: a session belongs to ONE deck. While another deck is open the session stays on
+  // (LIVE must not drop), but nothing is published from the other deck and no remote deck is
+  // applied into it; coming back to the session deck pulls the latest state.
+  function liveDeckMatches() {
+    try { var d = S.deck(); return !(LIVE.deckId && d && d.id && d.id !== LIVE.deckId); } catch (e) { return true; }
+  }
+  var LIVE_SESSION_KEY = 'swissslide-live-session'; // v2.3.3: survives reload / restored tab
+  function liveSessionSave() {
+    try {
+      if (LIVE.active && LIVE.gist) window.localStorage.setItem(LIVE_SESSION_KEY, JSON.stringify({ g: LIVE.gist, d: LIVE.deckId || '', t: LIVE.deckTitle || '', ts: Date.now() }));
+      else window.localStorage.removeItem(LIVE_SESSION_KEY);
+    } catch (e) {}
+  }
+  function liveSessionClear() { try { window.localStorage.removeItem(LIVE_SESSION_KEY); } catch (e) {} }
+  function liveResume(g, dId, title) { // v2.3.3: re-attach to a stored session WITHOUT importing — the deck already lives on this device
+    if (LIVE.active || LIVE.starting) return false;
+    LIVE.active = true; LIVE.stopped = false; LIVE.starting = 0; LIVE.gist = g; LIVE.deckId = dId || null; LIVE.deckTitle = title || '';
+    var local = null; if (dId) { try { local = JSON.parse(window.localStorage.getItem('swissslide-deck-' + dId) || 'null'); } catch (e) {} }
+    LIVE.lastPush = liveValidDeck(local) ? swNormHash(local) : null; LIVE.lastRemote = LIVE.lastPush; LIVE.mqH = null;
+    LIVE.applyQueued = null; LIVE.applyQH = null; LIVE.forceGist = 0; LIVE.backoff = 0; LIVE.backoffUntil = 0; LIVE.warned = 0;
+    liveState(g); liveTitle(true); mqStart(); ensureLivePill(); liveSessionSave();
+    return true;
   }
   function ensureLiveSection() {
     var modal = document.querySelector('.cs-modal');
@@ -1811,9 +1841,20 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
     });
   }
   function liveBoot() {
-    var m = /^#live=([A-Za-z0-9]{8,40})$/.exec(location.hash || '');
-    if (!m) return;
-    var gist = m[1];
+    var m = /^#live=([A-Za-z0-9]{8,40})/.exec(String(location.hash || '').trim()); // v2.3.3: no $ anchor — a trailing character in a pasted link used to be ignored silently
+    var gist = m ? m[1] : null;
+    var stored = null; try { stored = JSON.parse(window.localStorage.getItem(LIVE_SESSION_KEY) || 'null'); } catch (e) {}
+    if (!gist && stored && stored.g) {
+      var hb = null; try { hb = JSON.parse(window.localStorage.getItem('swissslide-live-heartbeat') || 'null'); } catch (e) {}
+      if (hb && hb.p && hb.p !== PAGE_ID && hb.t && (Date.now() - hb.t) < 3000) return; // another tab of this browser is live with it already
+      gist = stored.g; // reload / restored tab: come back to the session
+    }
+    if (stored && stored.g && gist === stored.g && stored.d) {
+      // the session's deck already lives on this device: re-attach, never import a second copy
+      var local = null; try { local = JSON.parse(window.localStorage.getItem('swissslide-deck-' + stored.d) || 'null'); } catch (e) {}
+      if (liveValidDeck(local)) { if (liveResume(stored.g, stored.d, stored.t)) { S.toast('Live session resumed'); return; } }
+    }
+    if (!gist) return;
     S.toast('Joining live session\u2026');
     swRawDeck(gist).then(function (tx) {
       var deck = JSON.parse(tx);
@@ -1823,10 +1864,11 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
       if (!res || !res.ok) throw new Error((res && res.error) || 'import failed');
       LIVE.active = true; LIVE.stopped = false; LIVE.gist = gist; LIVE.warned = 0;
       LIVE.deckId = (S.deck() || {}).id || deck.id; // v2.3.0: the deck this session belongs to
+      LIVE.deckTitle = String(deck.title || (S.deck() || {}).title || ''); // v2.3.3
       LIVE.lastPush = swNormHash(S.deck()); LIVE.lastRemote = remoteH;
       LIVE.applyQueued = null; LIVE.applyQH = null; LIVE.mqH = null; LIVE.forceGist = 0; LIVE.backoff = 0; LIVE.backoffUntil = 0;
       liveTitle(true);
-      mqStart(); ensureLivePill();
+      mqStart(); ensureLivePill(); liveSessionSave(); // v2.3.3
       S.toast('Joined live session \u2014 your edits sync to everyone');
     }).catch(function (e) { S.toast('Live link failed \u00b7 ' + (e && e.message || e)); });
   }
@@ -1953,7 +1995,7 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
     var now = Date.now();
     for (var k in PRESENCE) {
       if (k === MQL.cid) continue;
-      if (now - PRESENCE[k].t > 6500) delete PRESENCE[k];
+      if (now - PRESENCE[k].t > 12000) delete PRESENCE[k]; // v2.3.3: background tabs throttle the heartbeat; 12s before an editor counts as gone
     }
     renderLiveUI();
   }
@@ -1978,7 +2020,8 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
       var m = JSON.parse(tx);
       if (!m || m.c === MQL.cid) return;
       // a fresh joiner asked for state: answer once if we are in sync
-      if (swNormHash(S.deck()) === LIVE.lastPush) {
+      var sh = swNormHash(S.deck());
+      if (liveDeckMatches() && (sh === LIVE.lastPush || sh === LIVE.mqH)) { // v2.3.3: answer only from the session's own deck; a deck already published over the relay counts as in sync (the gist snapshot lags up to 10s)
         clearTimeout(MQL.helloT);
         MQL.helloT = setTimeout(function () {
           try {
@@ -1995,6 +2038,7 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
     var m = null;
     try { m = JSON.parse(tx); } catch (e) { return; }
     if (!m || m.c === MQL.cid || !liveValidDeck(m.d)) return;
+    if (!liveDeckMatches()) return; // v2.3.3: never swap the deck the user is looking at for the session's deck
     var h = swNormHash(m.d);
     if (h === LIVE.lastRemote || h === LIVE.lastPush || h === LIVE.mqH) return;
     var busy = LIVE.applying || snapDrag || swInspectorBusy();
@@ -2051,6 +2095,9 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
   function renderLiveUI() {
     var pill = document.getElementById('sw-live-pill');
     var pn = document.getElementById('sw-live-panel');
+    if (LIVE.active && (!pill || !pn)) { // v2.3.3: the topbar is rebuilt when the editor re-mounts — re-attach instead of showing nothing
+      ensureLivePill(); pill = document.getElementById('sw-live-pill'); pn = document.getElementById('sw-live-panel');
+    }
     if (!pill || !pn) return;
     var mode = liveTransport();
     var ids = liveIds();
@@ -2104,6 +2151,7 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
       pill.innerHTML = '<span class="sw-lp-dot"></span><span class="sw-lp-txt">LIVE</span><span class="sw-lp-avs"></span><span class="sw-lp-cnt"></span>';
       pill.addEventListener('click', function (e) { e.stopPropagation(); toggleLivePanel(); });
       tb.appendChild(pill);
+      liveSig = ''; // v2.3.3: a fresh pill must render once — the signature gate kept it display:none after Home -> re-enter
     }
     if (!document.getElementById('sw-live-panel')) {
       var pn = document.createElement('div');
@@ -2130,8 +2178,8 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
     if (!pn || !pn.classList.contains('open')) return;
     toggleLivePanel(false);
   }, true);
-  window.__swLiveDebug = { LIVE: LIVE, MQ: MQL, P: PRESENCE };
-  window.__swLiveAPI = { start: liveStart, stop: liveStop, panel: toggleLivePanel, refresh: ensureLiveSection }; // v2.3.0: driven from the patch layer
+  window.__swLiveDebug = { LIVE: LIVE, MQ: MQL, P: PRESENCE, PAGE_ID: PAGE_ID }; // v2.3.3: PAGE_ID shared with the badge layer
+  window.__swLiveAPI = { start: liveStart, stop: liveStop, panel: toggleLivePanel, refresh: ensureLiveSection, poll: livePoll, pill: ensureLivePill, resume: liveResume, save: liveSessionSave, matches: liveDeckMatches, raw: swRawDeck, hello: function () { try { mqPub('hello', JSON.stringify({ c: MQL.cid })); } catch (e) {} } }; // v2.3.0 driven from the patch layer; v2.3.3 poll/pill/resume
 
   /* ---------- boot ---------- */
   var started = false;
@@ -2389,7 +2437,11 @@ body.sw-is-live #sw-live-status{display:none!important}
     var live = !!(L && L.active);
     document.body.classList.toggle('sw-is-live', live);
     var chip = document.getElementById('sw-live-status');
-    if (live) { if (chip) chip.remove(); return; }
+    if (live) { // v2.3.3: the topbar is rebuilt on re-enter — put the LIVE pill back at once (the 2s heartbeat was too late / gated)
+      if (chip) chip.remove();
+      if (!document.getElementById('sw-live-pill') && window.__swLiveAPI && window.__swLiveAPI.pill) { try { window.__swLiveAPI.pill(); } catch (e) {} }
+      return;
+    }
     if (!chip) {
       chip = document.createElement('button');
       chip.type = 'button';
@@ -2426,13 +2478,18 @@ body.sw-is-live #sw-live-status{display:none!important}
     try { fpWatch(); } catch (e) {}
     try { chipSync(); } catch (e) {}
     try {
+      /* v2.3.3: opening another deck (or "＋ New blank deck") no longer ends the session —
+         LIVE stays on until Stop. The session keeps belonging to its own deck: nothing is
+         published from the other deck and no remote deck is applied into it (guards in the
+         live layer). Coming back to the session deck pulls the latest state at once. */
       var L = liveObj();
-      if (L && L.active && L.deckId && window.SWISS && window.__swLiveAPI) {
+      if (L && L.active && window.__swLiveAPI) {
         var d = null; try { d = window.SWISS.deck(); } catch (e2) {}
-        if (d && d.id && d.id !== L.deckId) {
-          try { window.__swLiveAPI.stop(); } catch (e2) {}
-          try { window.SWISS.toast('Live ended \u2014 you opened another deck'); } catch (e2) {}
-        }
+        var onDeck = !!(L.deckId && d && d.id && d.id === L.deckId);
+        if (onDeck && !window.__swLiveOnDeck) { try { L.lastPollAt = 0; window.__swLiveAPI.poll(); window.__swLiveAPI.hello(); } catch (e2) {} } // v2.3.3: pull the gist AND ask the room for a snapshot — edits made while another deck was open arrive at once
+        window.__swLiveOnDeck = onDeck;
+        var pl = document.getElementById('sw-live-pill');
+        if (pl) pl.title = onDeck ? 'Live collaboration' : 'Live session running for another deck \u2014 open it to sync edits';
       }
     } catch (e) {}
   }
@@ -2519,6 +2576,7 @@ body.sw-is-live #sw-live-status{display:none!important}
      deck card (id match, or title match for cards without an id attribute) shows a green
      LIVE pill when it is the live deck, everything else shows NOT LIVE. */
   var HB_KEY = 'swissslide-live-heartbeat';
+  var PAGE_ID = (window.__swLiveDebug && window.__swLiveDebug.PAGE_ID) || 'p' + Math.random().toString(36).slice(2, 10); // v2.3.3
   function liveObj() { return (window.__swLiveDebug && window.__swLiveDebug.LIVE) || null; }
   function hbRead() { try { return JSON.parse(window.localStorage.getItem(HB_KEY) || 'null'); } catch (e) { return null; } }
   function hbWrite(v) { try { v ? window.localStorage.setItem(HB_KEY, JSON.stringify(v)) : window.localStorage.removeItem(HB_KEY); } catch (e) {} }
@@ -2527,9 +2585,9 @@ body.sw-is-live #sw-live-status{display:none!important}
     var L = liveObj();
     var active = !!(L && L.active);
     if (active) {
-      var id = L.deckId || '', title = '';
-      try { var d = window.SWISS.deck(); if (d) { id = d.id || id; title = String(d.title || ''); } } catch (e) {}
-      hbWrite({ deckId: id, title: title, gist: L.gist || '', t: Date.now() });
+      var id = L.deckId || '', title = String(L.deckTitle || ''); // v2.3.3: the badge marks the session's deck, not whatever deck is open now
+      if (!title && id) { try { var ld = JSON.parse(window.localStorage.getItem('swissslide-deck-' + id) || 'null'); if (ld) title = String(ld.title || ''); } catch (e) {} }
+      hbWrite({ deckId: id, title: title, gist: L.gist || '', t: Date.now(), p: PAGE_ID });
       wasActive = true;
     } else if (wasActive) {
       hbWrite(null); // this tab just left its session — badges flip back everywhere
@@ -2674,6 +2732,7 @@ html body .home-nav .ws-ai-head button.sw-ai-import{display:none!important}
     var L = liveObj();
     if (!L || !L.active || !L.gist) return;
     if (document.querySelector('.home-shell')) return; // home: never a live link
+    try { var cd = window.SWISS.deck(); if (L.deckId && cd && cd.id && cd.id !== L.deckId) return; } catch (e) {} // v2.3.3: the address bar carries the live link only while the session's own deck is open
     var h = location.hash || '';
     if (h.indexOf('#live=') === 0 || h.indexOf('#v=') === 0) return;
     try { history.replaceState(null, '', location.pathname + location.search + '#live=' + L.gist); } catch (e) {}
@@ -2752,3 +2811,103 @@ html body .home-nav .ws-ai-head button.sw-ai-import{display:none!important}
 
 </script>
 <!--/v232-home-live-art-->
+
+<!--v233-live-ui-fixes-->
+<style id="ws-v233-style">
+/* v2.3.3 layer — LIVE never drops; UI fixes from the owner's test pass. */
+/* Command palette: the canvas (red selection frame, Thai text) showed through the 34% backdrop */
+.sw-cmdk-back{z-index:2147483000!important;background:rgba(25,25,24,.74)!important}
+/* "Fixed layouts" previews were 34px tall for a 178px width (5:1) — the percentage-placed blocks collapsed into a stripe */
+.layout-mini{height:auto!important;aspect-ratio:16/9!important}
+/* Inspector on wide screens: the canvas steps aside instead of hiding its right third behind the panel; the scrim only hints */
+@media (min-width:1200px){
+  body.ws-insp-open .canvas-wrap{padding-right:446px!important}
+  body.ws-insp-open .ws-scrim{background:rgba(25,25,24,.06)!important}
+}
+/* icon glyphs replaced by SVG (fullscreen in Present, chart types in the Inspector) */
+.sw-present-full svg,.chart-type-group .tool-button svg{display:inline-block;vertical-align:-2px}
+.chart-type-group .tool-button svg{margin-right:5px}
+/* the home preview is a clone of the canvas, so its shapes are <button>s inside the card button — clicks must go to the card */
+.project-preview button.slide-element{pointer-events:none}
+</style>
+<script id="ws-v233-js">
+(function () {
+  'use strict';
+  var SVG = 'xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  var CHART_ICONS = {
+    Vertical: '<path d="M2 10V6M6 10V2.5M10 10V4"/>',
+    Horizontal: '<path d="M2.5 3h5M2.5 6h7M2.5 9h4"/>',
+    Line: '<path d="M1.5 9.5l3-4.5 2.5 2.5 3.5-5"/>',
+    Area: '<path d="M1.5 10V7.5l3-3 2.5 2 3.5-4V10z" fill="currentColor" stroke="none"/>',
+    Pie: '<circle cx="6" cy="6" r="4.2"/><path d="M6 6V1.8A4.2 4.2 0 0 1 10.2 6z" fill="currentColor" stroke="none"/>',
+    Donut: '<circle cx="6" cy="6" r="3.4" stroke-width="2.6"/>',
+    Scatter: '<g fill="currentColor" stroke="none"><circle cx="3.4" cy="8.6" r="1.2"/><circle cx="6.6" cy="4.4" r="1.2"/><circle cx="9.2" cy="8" r="1.2"/></g>'
+  };
+  function fsIcon(compress) {
+    return '<svg ' + SVG.replace('viewBox="0 0 12 12"', 'viewBox="0 0 14 14"').replace('width="12" height="12"', 'width="14" height="14"') + ' stroke-width="1.6"><path d="' + (compress ? 'M5 2v3H2M12 5H9V2M9 12V9h3M2 9h3v3' : 'M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9') + '"/></svg>';
+  }
+  var pending = false;
+  function pass() {
+    pending = false;
+    try { icons(); } catch (e) {}
+    try { presentKeysSetup(); } catch (e) {}
+  }
+  function schedule() { if (!pending) { pending = true; setTimeout(pass, 60); } }
+  /* chart type buttons: "▮ Vertical" style glyphs depend on the platform font and sat off-baseline */
+  function icons() {
+    var bs = document.querySelectorAll('.chart-type-group .tool-button');
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i];
+      if (b.querySelector('svg') || b.getAttribute('data-sw-v233')) continue; // the framework re-creates buttons on re-render — re-check each one
+      var label = String(b.textContent || '').replace(/^[^\w]+/, '').trim();
+      var ic = CHART_ICONS[label];
+      if (!ic) { b.setAttribute('data-sw-v233', 'skip'); continue; }
+      b.innerHTML = '<svg ' + SVG + '>' + ic + '</svg><span>' + label + '</span>';
+      b.setAttribute('data-sw-v233', '1');
+    }
+    var fs = document.querySelector('.sw-present-full');
+    if (fs && !fs.querySelector('svg')) { fs.innerHTML = fsIcon(!!document.fullscreenElement); }
+  }
+  /* Present mode started while the Inspector was open: focus can stay in one of its fields and the
+     core key handler ignores keys that originate in an input — rescue the slide keys there */
+  var PK = false;
+  function presentKeysSetup() {
+    if (PK || !document.querySelector('.presentation-shell')) return;
+    PK = true;
+    document.addEventListener('keydown', function (ev) {
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var k = ev.key;
+      if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== ' ' && k !== 'PageUp' && k !== 'PageDown' && k !== 'Home' && k !== 'End') return;
+      if (!document.querySelector('.presentation-shell')) return;
+      var t = ev.target, tag = t && t.tagName;
+      if (!(tag === 'INPUT' || tag === 'TEXTAREA' || (t && t.isContentEditable))) return;
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      try {
+        var ids = window.SWISS.deck().slides.map(function (s) { return s.id; });
+        var i = ids.indexOf(window.SWISS.activeSlide()), n = null;
+        if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') n = ids[i + 1];
+        else if (k === 'ArrowLeft' || k === 'PageUp') n = ids[i - 1];
+        else if (k === 'Home') n = ids[0];
+        else n = ids[ids.length - 1];
+        if (n) window.SWISS.selectSlide(n);
+      } catch (e) {}
+      try { var ae = document.activeElement; if (ae && ae.blur) ae.blur(); } catch (e) {}
+    }, true);
+  }
+  /* Share dialog: Escape must close it like Design / Export / Cmd+K. The dialog's own handler
+     runs first; this net only acts if the window is still open afterwards. */
+  window.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape' && ev.key !== 'Esc' && ev.keyCode !== 27) return;
+    if (!document.querySelector('.cs-back')) return;
+    setTimeout(function () {
+      var back = document.querySelector('.cs-back'); if (!back) return;
+      var x = back.querySelector('.cs-x'); if (x) { try { x.click(); } catch (e) {} }
+      setTimeout(function () { if (document.querySelector('.cs-back') === back) { try { back.remove(); } catch (e) {} } }, 80);
+    }, 0);
+  }, true);
+  new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('fullscreenchange', function () { schedule(); });
+  schedule();
+})();
+</script>
+<!--/v233-live-ui-fixes-->
