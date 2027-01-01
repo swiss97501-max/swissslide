@@ -1753,7 +1753,7 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
     if (!deck || !deck.slides || !deck.slides.length) { S.toast('Create a deck first'); return; }
     if (LIVE.active && liveDeckMatches()) return; // v2.3.0: no double-start
     var switchedFrom = ''; // v2.3.4: sessions are per deck and one per browser tab — starting on this deck ends the other deck's session
-    if (LIVE.active) { switchedFrom = String(LIVE.deckTitle || 'the other deck'); liveStop(true); }
+    if (LIVE.active) { switchedFrom = String(LIVE.deckTitle || 'the other deck'); liveStop(true); LIVE.gist = null; LIVE.lastPush = null; LIVE.lastRemote = null; LIVE.mqH = null; } // the old gist must be forgotten at once: during the new gist's creation window no push/poll may touch it (found in the online battery: the other deck's snapshot was pulled back in)
     LIVE.active = true; LIVE.stopped = false; LIVE.starting = 1; LIVE.deckId = deck.id; // v2.3.0: the workspace flips to LIVE instantly
     ensureLivePill(); liveTitle(true); ensureLiveSection();
     S.toast(switchedFrom ? 'Live session for \u201c' + switchedFrom + '\u201d ended \u00b7 creating one for this deck\u2026' : 'Live \u00b7 creating session\u2026'); // v2.3.4: one toast tells the whole story
