@@ -5378,7 +5378,9 @@ aside.inspector.sw-locked .sw-pp-sw button{opacity:.45;pointer-events:none}
       var others = L.others().filter(function (o) { return o.d === d.id; });
       var live = false; try { var LV = window.__swLiveDebug && window.__swLiveDebug.LIVE; live = !!(LV && LV.active && LV.deckId === d.id); } catch (e) {}   // matches() is also true with no session at all
       var mine = box.querySelector('.sw-live-resume');
-      if (live || !others.length) { if (mine) mine.remove(); return; }
+      var startBtn = [].slice.call(box.querySelectorAll('button')).find(function (b) { return /start live/i.test(b.textContent || ''); });
+      if (live || !others.length) { if (mine) mine.remove(); if (startBtn && startBtn.__swHiddenByResume) { startBtn.style.display = ''; startBtn.__swHiddenByResume = 0; } return; }
+      if (startBtn && !startBtn.__swHiddenByResume) { startBtn.style.display = 'none'; startBtn.__swHiddenByResume = 1; }   // resuming beats starting a second session for the same deck
       if (mine) return;
       var o = others[0];
       mine = document.createElement('div'); mine.className = 'sw-live-resume';
