@@ -16,7 +16,7 @@ A 16:9 presentation editor that runs entirely in the browser from a single file 
 - **Themes & layouts**: deck-wide color/font themes, 54 layout cards, cover/TOC/closing pages, and a **deck footer with optional page numbers** (`01 / 03` style) that follows you into Present mode, renders Thai through a Noto Sans Thai fallback, turns light automatically on dark slide backgrounds, and **updates in the same frame as the slide** — the footer, the Find-a-slide counter and the chart mode are synced at the leading edge of every render batch instead of one beat behind (v2.4.4). The PDF raster is painted with the slide's own background first, so a dark slide can never show a white sliver at the edges.
 - **Present mode**: full-screen with keyboard/click control and selectable slide transitions (None / Fade / Slide) that **cross-fade** — the new slide fades in over a snapshot of the old one instead of dipping to black, the ←/→ buttons really disable at the first/last slide, a rescue listener guarantees the arrow keys always change slides, and the shell fades in over 220 ms instead of cutting straight to the dark letterbox (the slide itself mounts in the same frame — only the hard flash is gone).
 - **Complete export**: JSON (full deck model), SVG (vector, fonts embedded), PDF (every slide, pixel-crisp), PNG (every slide in a ZIP at 2560×1440, or a **1× 1280×720** ZIP for quick chats).
-- **Serverless sharing**: create a link that encodes the deck in the URL, or upload to a GitHub Gist for a read-only viewer.
+- **Serverless sharing**: create a link that encodes the deck in the URL. Gist-backed share links and live sessions run through your own `server/live-worker.js` deployment (no GitHub token in the page — S-01).
 - **Live Collaboration**: share a link and edit the same deck together in near real time. Pressing **Start live session** flips your workspace to LIVE **instantly**. **Live is per deck**: going **Home**, opening another deck or creating a **＋ New blank deck** never ends it — the top bar, the tab title and the Share box always describe the deck in front of you, every deck card on the home screen carries a **LIVE / NOT LIVE badge** matched by deck id, and starting a session from another deck ends the previous one (one live deck per browser tab). Edits sync in ~0.2–1 s through a public MQTT relay, with a GitHub Gist fallback.
 - **Deck import/export**: bring JSON back in for further editing, including compressed `.swiss` files.
 - **Thai + Latin + Arabic fonts fully embedded** — editor and presentation never fetch fonts from the internet; Arabic (RTL) renders through an embedded Noto Naskh Arabic subset (variable weight, full shaping tables) that rides the same `Noto Sans Thai` fallback chain every font stack already carries, so مرحبا never turns to tofu on any device. Headline text defaults to line-height 1.25 so Thai stacked vowels and tone marks never collide between lines; decks saved with the old 1.05 default are healed automatically when they carry Thai text (non-Thai values are never touched). **Text typed inside shapes gets the same treatment**: shape content used to ride the base .95 line-height, which pushed Thai vowels and tone marks into the shape's top edge — any shape whose text contains Thai and has no explicit line-height is healed to 1.25 automatically (English shapes, empty shapes and shapes with an explicit value keep their exact look, and the heal is idempotent). **Text elements that carry no line-height at all** (API inserts, imported or older decks) get the same heal when they contain Thai — before, stacked marks like กำำ้ำ๋ rode the .95 base and were clipped about 3 px above the frame.
@@ -57,6 +57,59 @@ A 16:9 presentation editor that runs entirely in the browser from a single file 
 - **Sharing**: the deck is compressed to base64 and embedded in the URL hash for small decks, or uploaded to a Gist for large ones. Recipients open a read-only presentation view; `#e=` edit links are refused on view-only gists.
 - **Live Collaboration**: a session = one secret Gist (durable deck snapshot) + an MQTT room `swissslide/live/<gist id>` on a public relay, with the Gist as the automatic fallback transport. Every editor is listed by name in the LIVE panel.
 
+## v2.8.0 — the security & bugfix round (2–3 Jan 2027 report)
+
+Every item from the owner's bug report, fixed and covered by the release gate (18 new tests in `tests/v280.spec.js`, 30 total).
+
+### S-01 · the GitHub token no longer ships (P0, security)
+
+**What was wrong**: two scripts in `index.html` (the Share transport and the Live layer) fetched two halves of a classic PAT (`ghp_…`) from a **public gist** and called `api.github.com` directly — anyone who read the page source could rebuild the token. **What was done**, in order:
+
+1. **The token has been revoked** on GitHub (`swissslide-cloud-share-3` — deleted from Settings → Developer settings). The only other token on the account (`phy103-upload`) was already expired.
+2. **The gist that stored the halves is deleted** (gist `42200d8b…` — the API now returns 404; the raw CDN cache expires on its own and holds a now-worthless, revoked value).
+3. **All gists on the account were audited** — the remaining ~100 are secret `deck.json` snapshots from past live sessions; none contain tokens or credentials. The security log shows no unexpected sign-ins.
+4. **The token moved to the server**: the browser now talks to *your* deployment of `server/live-worker.js` (a Cloudflare Worker). The worker holds the GitHub token as a `GH_TOKEN` secret, validates the deck schema, caps the payload (1.5 MB default), CORS-pins the caller to your pages origin, rate-limits per IP (40/min default) and optionally requires a shared key. Deploy it once, then paste its URL in **Share → Live collaboration** (stored on the device in `localStorage['swissslide-api-base']`; an optional `x-share-key` can be set via `localStorage['swissslide-api-key']`). Until a server is configured, **Share-link upload and Live sessions explain exactly that** instead of hanging — no token is ever fetched, held or shipped by the page.
+5. `manifest.sha256` keeps pinning the published `index.html`; the release gate now asserts the served page contains **no token patterns at all**.
+
+### N-01 · a full disk can no longer lie “Saved locally” (P0)
+
+A quota failure used to leave the top bar reading *Saved locally at HH:MM* while the write had bounced — and the “auto-compressing photos…” note appeared even for decks without photos. Now: the failure is caught, the deck is written straight into the IndexedDB mirror, the status flips to a red **NOT SAVED — storage full**, and a sticky banner offers **Download deck (JSON)**. When space is freed, the next boot restores the **newer** mirror copy (one reload) — the boot's own no-op re-render no longer bumps `updatedAt` and can no longer clobber that restore (that race was found and fixed while testing this). The “auto-compressing” toast is rewritten to tell the truth when the deck has no photos. Covered by `N-01: storage full never reports saved` (deterministic quota failure + reload-recovery).
+
+### B-01 · tables survive Present, PDF and PNG (P0)
+
+The table is drawn by a late `tableSync()` pass that skipped the presentation canvas, and the export rasters snapshot before it ran. Worse, the table's internal change-signature rode a `data-sig` attribute built from **control characters — illegal in XML**, so any export of a table slide silently failed to produce a file at all. Now: `tableSync()` also renders into the presentation canvas (pairing its unlabelled hosts with the model by DOM order), it runs synchronously before every PDF/PNG raster and the moment Present mounts, and the signature is XML-safe (`JSON.stringify`). Covered by `B-01: a table survives Present and the PDF/PNG exports` — the test decodes the exported PDF page and the PNG ZIP and verifies the header row's dark band pixel-by-pixel.
+
+### B-02 · slide 5 “Operating system” — numbers no longer sit on the text (P0)
+
+The three cards carried `01/02/03` centred inside themselves with the body copy typed straight over them at the same coordinates. The sample deck now ships **empty cards + small mono numbers at the top (y 58) + the copy moved down (y 66)**, and decks saved with the old layout are healed automatically on open (only when they still match the old defaults exactly — edited decks are never touched). Covered by two tests: the shipped layout and the migration.
+
+### The charts tell the truth (N-02, N-03, N-04, B-06, B-03 — P1)
+
+- **N-02**: the label row always matches the value count. 60 values with 6 labels render 60 labels (`Mon…Sat, 7, 8…`), extras are trimmed, and the inspector warns while renumbering — at input time (both fields) and at render time (loaded/imported decks).
+- **N-03**: `1,000; 2,000` parses to `[1000, 2000]` — separators are “comma + space”, semicolon, tab or a line break; a bare comma inside a number is thousands. Non-numbers are refused as blank slots with one clear warning instead of silently becoming bars (`abc` never renders a value). The field's hint text says exactly that.
+- **N-04**: Line/Area dots sit under their own label slots — the dots and the label row now share the one formula `x = (i+0.5)·100/G`, so the first point is under Mon and the last under Sat.
+- **B-06**: horizontal bars swap the axis titles — the value axis (“Signups”) owns the bottom, the category axis (“Day”) the side, on the editor canvas and in Present.
+- **B-03**: the scatter's Y-tick numbers ride the same 8.4-unit base as every other chart label (they were 3.2 viewBox units ≈ 4 px — unreadable).
+
+### Panels behave (B-04, B-05, B-09, B-16 — P1)
+
+- **B-04**: inserting a Table closes **every** open library sheet — the old code clicked the first close-button on the page, which belonged to a different panel. Entering Present closes them all too.
+- **B-05**: an empty table cell still claims its row height (`td:empty::before { content:"\a0" }`) — a fresh 3×3 table renders three equal rows instead of 142/40/40.
+- **B-09**: a click whose target was detached by its own handler (the category row rebuilds itself) is never treated as an outside click — the Elements library stays open when you filter categories.
+- **B-16**: the Design button closes any open library before its rail opens — the two sheets can never share the screen.
+
+### The rest of the report (P2/P3)
+
+- **B-13**: the Thai-serif stack is `Noto Serif Thai, Noto Serif, Georgia, serif` — `Noto Sans Thai` no longer sits before the Latin serifs and hijacks both scripts; the test asserts the computed stack and that the embedded Thai serif face is loaded.
+- **B-14**: preview snapshots swap their nested `<button class="slide-element">` wrappers for `<div>`s — nothing nests inside the home cards' `button.recent-open` any more (an a11y repair).
+- **B-15**: toasts carry their real severity — errors wear a red `!`, success keeps the amber `✓`; `SWISS.toast(msg, 'error')` forces it, and every failure message (the report's “URL must start with http…” case included) is classified automatically.
+- **N-05**: auto-fit floors at a readable **1.4 cqw** (~11 px on the 820 px canvas) instead of shrinking to 4 px; text that still can't fit wears a red dashed overflow ring and warns once.
+- **N-06**: an emptied text box keeps a visible dashed home with a faint “Text” ghost in the editor — it is never invisible again.
+- **N-07**: same-day new decks get `(2)`, `(3)`… appended — names never collide.
+- **N-08**: `SWISS.importDeck(null)` is refused (`ok:false`) instead of importing the sample deck.
+
+**Release gate**: `npm test` now runs **30 tests** — the original 12 plus the 18 in `tests/v280.spec.js`, one per report item (the report's own four suggested CI tests included: table-in-Present/PDF, storage-full-never-reports-saved, chart-labels-match-values, category-click-keeps-library-open).
+
 ## Live sessions (v2.5.0)
 
 A live session is **per deck**. Starting a session on a second deck no longer ends the first one: the first deck keeps running in the background — its Home card **shows LIVE at the same time as the new deck's** (both badges live, verified), the topbar reads LIVE when you open that deck, and its Share box offers **Resume live session** and its Share box offers **Resume live session** when you open that deck again — resuming moves the presenting session back to it without creating a new room. Measured on a 390 px phone and on desktop: a session, its `#live=` room and the LIVE badge survive switching slides, entering and leaving Present, going Home (the address-bar hash is cleared on the Home screen and written back the moment the deck reopens) and opening other decks. The live audience page (`#live=`) could not be exercised in the test sandbox (the public Gist/MQTT relay is blocked there).
@@ -91,6 +144,9 @@ flowchart TD
 | `index.html` | The entire app — open it directly, nothing to build |
 | `README.md` | This manual |
 | `manifest.sha256` | SHA-256 checksums of the published files, for integrity checks |
+| `server/live-worker.js` | The live-sync Cloudflare Worker (holds the GitHub token as a server secret — see S-01 above) |
+| `tests/e2e.spec.js` | The 12-test release gate |
+| `tests/v280.spec.js` | The 18-test v2.8.0 bugfix round — one test per report item |
 
 ## Benchmark
 
