@@ -89,7 +89,7 @@ function _wsxB64(A){const N=new TextEncoder().encode(A),Z=N.length;let B="";cons
 async function _wsxRaster(A,N,Z,B){try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(j0){}const _live=document.querySelector(".canvas-wrap > .slide-canvas:not(.swx-mirror-canvas)");if(!_live)throw new Error("slide canvas not found");const _cw=Math.max(1,Math.round(_live.clientWidth||820));const _ch=_cw*9/16;const _targetW=Math.round(A*Z),_targetH=Math.round(N*Z);const _sx=_targetW/_cw,_sy=_targetH/_ch;const Q1="data:image/svg+xml;base64,"+_wsxB64(_wsxBuildSvg(_cw,_ch,_wsxUsedFamilies(_live)));const c1=new Image;await new Promise((F1,g1)=>{c1.onload=()=>F1(),c1.onerror=()=>g1(new Error("raster failed")),c1.src=Q1});try{await c1.decode()}catch(j1){}const F1=document.createElement("canvas");F1.width=_targetW,F1.height=_targetH;const g1=F1.getContext("2d");for(let _k=0;_k<3;_k++){g1.setTransform(1,0,0,1,0,0);g1.fillStyle="#ffffff";g1.fillRect(0,0,_targetW,_targetH);g1.setTransform(_sx,0,0,_sy,0,0);g1.drawImage(c1,0,0,_cw,_ch);if(_k<2)await new Promise(_r=>setTimeout(_r,45));}const T=await new Promise(Q=>F1.toBlob(Q,"image/jpeg",B));if(!T)throw new Error("jpeg encode failed");return new Uint8Array(await T.arrayBuffer());}
 function _wsxPdf(A,N,Z){const B=new TextEncoder(),G=[],Q=[],c1=[];let F1=0;const g1=A1=>{G.push(A1),F1+=A1.length},j1=A1=>g1(B.encode(A1)),T=A.length;let Q1="";for(let u3=0;u3<T;u3++)Q1+=3+u3*3+" 0 R ";j1("%PDF-1.4\n"),Q[1]=F1,j1("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"),Q[2]=F1,j1("2 0 obj\n<< /Type /Pages /Kids ["+Q1+"] /Count "+T+" >>\nendobj\n");for(let u3=0;u3<T;u3++){Q[3+u3*3]=F1,j1(3+u3*3+" 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+N+" "+Z+"] /Resources << /XObject << /Im0 "+(5+u3*3)+" 0 R >> >> /Contents "+(4+u3*3)+" 0 R >>\nendobj\n");const A1="q\n"+N+" 0 0 "+Z+" 0 0 cm\n/Im0 Do\nQ\n";Q[4+u3*3]=F1,j1(4+u3*3+" 0 obj\n<< /Length "+B.encode(A1).length+" >>\nstream\n"+A1+"endstream\nendobj\n"),Q[5+u3*3]=F1,j1(5+u3*3+" 0 obj\n<< /Type /XObject /Subtype /Image /Width 2560 /Height 1440 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+A[u3].length+" >>\nstream\n"),g1(A[u3]),j1("\nendstream\nendobj\n")}const u3=2+T*3,N1=F1;let M3="xref\n0 "+(u3+1)+"\n0000000000 65535 f \n";for(let x4=1;x4<=u3;x4++)M3+=String(Q[x4]).padStart(10,"0")+" 00000 n \n";return M3+="trailer\n<< /Size "+(u3+1)+" /Root 1 0 R >>\nstartxref\n"+N1+"\n%%EOF",j1(M3),new Blob(G,{type:"application/pdf"})}async function ov(){const A=x(e);if(!A.slides||!A.slides.length){q2("No slides to export");return}q(y,!1);const N=x(f);q2("Rendering PDF · 1/"+A.slides.length+"…"),await _wsxFrame(1);try{const Z=[];for(let B=0;B<A.slides.length;B++)Mp(A.slides[B].id),await _wsxFrame(2),Z.push(await _wsxRaster(1600,900,1.6,.9)),q2("Rendering PDF · "+(B+1)+"/"+A.slides.length+"…");Mp(N||A.slides[0].id),await _wsxFrame(2),tv((A.title.toLowerCase().replace(/[^a-z0-9ก-๙]+/g,"-").replace(/^-+|-+$/g,"")||"slides")+".pdf",_wsxPdf(Z,960,540)),q2("PDF ready · "+Z.length+" slides · 1:1 with the screen")}catch(G){try{Mp(N||A.slides[0].id)}catch(Q1){}q2("PDF export failed · "+(G&&G.message||G))}}
 function iv(){try{const A=x(h),N=document.querySelector(".canvas-wrap > .slide-canvas:not(.swx-mirror-canvas)"),Z=_wsxBuildSvg(1600,900,_wsxUsedFamilies(N));MQ((A&&A.title||"slide").toLowerCase().replaceAll(" ","-")+".svg",Z,"image/svg+xml"),q2("SVG ready · 1:1 with the screen · fonts embedded")}catch(B){q2("SVG export failed · "+(B&&B.message||B))}}
-window.SWISS={version:"2.4.2",app:"Swiss Slide Studio",
+window.SWISS={version:"2.4.3",app:"Swiss Slide Studio",
 setElement:function(A){try{r2(A&&typeof A=="object"?A:{})}catch(e){}},updateSlide:function(A){try{A&&typeof A=="object"&&D4(N=>({...N,...A}))}catch(e){}},updateDeck:function(A){try{A&&typeof A=="object"&&(q(e,{...x(e),...A}),Z4())}catch(e){}},selectedElement:function(){try{return x(T)?JSON.parse(JSON.stringify(x(T))):null}catch(e){return null}},addElement:function(A){try{if(x(n))return{ok:!1,error:"presentation"};if(!A||typeof A!="object")return{ok:!1,error:"bad element"};var o1=JSON.parse(JSON.stringify(A));delete o1.locked;o1.id=R1(o1.kind||"el");o1.x=Math.min(97,Math.max(0,Number(o1.x)||0));o1.y=Math.min(97,Math.max(0,Number(o1.y)||0));D4(N=>({...N,elements:[...N.elements,o1]}),"Element added");return{ok:!0}}catch(e){return{ok:!1,error:String(e&&e.message||e)}}},importDeck:function(A){try{var D2=a8(typeof A=="string"?JSON.parse(A):A);if(!D2||!Array.isArray(D2.slides)||!D2.slides.length)return{ok:!1,error:"No usable slides found in the JSON"};D2.id=R1("deck");D2.title=typeof D2.title=="string"&&D2.title.trim()?D2.title.trim():("Imported deck · "+new Date().toLocaleDateString("en-GB"));q(e,D2);q(f,D2.slides[0].id);q(p,null);q(s,[]);q(u,[]);q(o,"editor");Z4();try{document.querySelectorAll(".modal-backdrop button.quiet-button,.cs-back button.cs-x").forEach(function(b){b.click()})}catch(_e){}q2("Deck imported · "+D2.slides.length+" slides");return{ok:!0,deck:{id:D2.id,title:D2.title}}}catch(e){return{ok:!1,error:String(e&&e.message||e)}}},toast:function(A){try{q2(String(A))}catch(e){}},deck:function(){return JSON.parse(JSON.stringify(x(e)))},
 activeSlide:function(){return x(h)?x(h).id:null},
 selectSlide:function(A){Mp(A)},
@@ -1529,7 +1529,7 @@ html body .swx-mirror-canvas .slide-element{box-shadow:var(--sw-stroke-shadow,no
 
 
   /* ---------- v2.2.0: version badges (visible version, per owner request) ---------- */
-  var APPV = 'v2.4.2';
+  var APPV = 'v2.4.3';
   function ensureVersionBadges() {
     var home = document.querySelector('.home-shell');
     if (home && !document.getElementById('sw-version-badge')) {
@@ -4480,4 +4480,69 @@ button[title="Move slide up"]:disabled,button[title="Move slide down"]:disabled{
   margin: 9px 0 2px;
 }
 </style>
-<!--/v242-panel-hints-->
+<!--/v242-panel-hints--><!--v243-mobile-shape-round-->
+<style id="v243-mobile-topbar-css">
+/* v2.4.3 A: the phone topbar.
+   A1 - Below 640px the topbar-center (the save-status text node, the NOT LIVE
+   chip, the LIVE pill) reopens through the v2.2.1 :has() rules and eats 150-270px, which
+   pushed Redo, Import, Share and Present off the screen (on a 390px phone Present's
+   right edge was at 604px - 214px lost, untappable). display:none loses the cascade to
+   .topbar-center:has(> #sw-live-...) (id specificity + !important), so the center is
+   neutralised by width/min-width/overflow instead. A real live session
+   (body.sw-is-live) still shows: a compact dot-only pill. Desktop and >=641px are
+   untouched (measured: the row already fits there). */
+@media (max-width:640px){
+  html body .topbar-center{width:0!important;min-width:0!important;max-width:0!important;padding:0!important;margin:0!important;gap:0!important;overflow:hidden!important;font-size:0!important}
+  html body.sw-is-live .topbar-center{width:auto!important;max-width:24px!important}
+  html body.sw-is-live .topbar-center #sw-live-pill{display:flex!important;padding:0!important;border:0!important;background:none!important;gap:0!important;margin:0!important}
+  html body.sw-is-live .topbar-center #sw-live-pill .sw-lp-txt,
+  html body.sw-is-live .topbar-center #sw-live-pill .sw-lp-av,
+  html body.sw-is-live .topbar-center #sw-live-pill .sw-lp-avs,
+  html body.sw-is-live .topbar-center #sw-live-pill .sw-lp-cnt{display:none!important}
+  html body.sw-is-live .topbar-center #sw-live-pill .sw-lp-dot{margin:0!important}
+}
+/* A2 - Below 600px the Import button collapses to its ::before "913" glyph, but its
+   original 13px SVG download glyph stayed in the box: two icons side by side (the stray
+   mini icon in the owner's photo). The leftover SVG goes; the ::before glyph is the
+   icon. The row gap/padding tighten one notch so every button fits at 360px. */
+@media (max-width:600px){
+  html body .topbar{gap:4px!important;padding:0 6px!important}
+  html body .sw-toolbar-import svg{display:none!important}
+}
+</style>
+<script id="v243-shape-thai-heal-js">
+/* v2.4.3 B: shape text gets the same Thai treatment text elements got in v2.3.6.
+   Shape content rides the .slide-element base line-height (.95) - Thai vowels and tone marks
+   graze/clip the line top, the exact defect the v2.3.6 heal fixed for text elements
+   (1.05 -> 1.25). Shapes have no line-height control in the inspector, so the data gets
+   healed: any shape whose content contains Thai (U+0E01..U+0E5B) and carries no explicit
+   lineHeight is raised to 1.25. English shapes, empty shapes, shapes with an explicit
+   lineHeight and every text element keep their exact current look. Mirrors the v2.3.6
+   heal pattern (2.5s interval + early kick, deep-cloned deck, updateDeck, idempotent). */
+(function () {
+  'use strict';
+  var THAI = /[\u0e01-\u0e5b]/;
+  function shapeThaiHeal() {
+    var S = window.SWISS;
+    if (!S || !S.deck || !S.updateDeck) return;
+    try {
+      var dk = S.deck();
+      if (!dk || !dk.slides) return;
+      var changed = false;
+      for (var i = 0; i < dk.slides.length; i++) {
+        var els = (dk.slides[i] && dk.slides[i].elements) || [];
+        for (var j = 0; j < els.length; j++) {
+          var el = els[j];
+          if (el && el.kind === 'shape' && el.lineHeight == null && el.content && THAI.test(String(el.content))) {
+            el.lineHeight = 1.25; changed = true;
+          }
+        }
+      }
+      if (changed) S.updateDeck({ slides: dk.slides });
+    } catch (e) {}
+  }
+  setInterval(shapeThaiHeal, 2500);
+  setTimeout(shapeThaiHeal, 900);
+})();
+</script>
+<!--/v243-mobile-shape-round-->
